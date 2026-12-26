@@ -13,7 +13,7 @@ Voice input requires HTTPS (or localhost) and a browser with the Web Speech API.
 
 ## Angular components
 
-The home screen is composed from standalone components with separate templates and styles: [Home](./src/app/home.component.ts) coordinates the page, while [Menu](./src/app/components/menu/menu.component.ts), [Header](./src/app/components/header/header.component.ts), [Chat](./src/app/components/chat/chat.component.ts), [Overview](./src/app/components/overview/overview.component.ts), and [Footer](./src/app/components/footer/footer.component.ts) each own their UI. The navigation's landing item is named **Home**.
+The home screen is composed from standalone components with separate templates and styles: [Home](./src/app/components/home/home.component.ts) coordinates the page, while [Menu](./src/app/components/menu/menu.component.ts), [Header](./src/app/components/header/header.component.ts), [Chat](./src/app/components/chat/chat.component.ts), [Overview](./src/app/components/overview/overview.component.ts), and [Footer](./src/app/components/footer/footer.component.ts) each own their UI. The navigation's landing item is named **Home**.
 
 ## GitHub Pages
 
@@ -27,4 +27,4 @@ This repository currently contains the frontend preview only. Open-ended AI answ
 
 ## Styling
 
-EVA follows the [Elevate Theme full reference](https://elevate.openlib.in/?page=full-reference): its stylesheet is loaded in [src/index.html](./src/index.html), and the interface uses Elevate's typography, card, button, badge, form, and side-navigation patterns with EVA-specific responsive styles and color tokens.
+EVA follows the [Elevate Theme full reference](https://elevate.openlib.in/?page=full-reference): [src/index.html](./src/index.html) loads the official stylesheet, and the interface uses its `.side-nav`, `.nav`, `.card`, `.btn`, `.badge`, `.text-*`, and layout utility classes. The remaining component styles only define EVA's responsive layout and use Elevate theme variables.

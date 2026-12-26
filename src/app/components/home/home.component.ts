@@ -1,10 +1,10 @@
 import { Component, OnDestroy, ViewEncapsulation } from '@angular/core';
-import { ChatComponent } from './components/chat/chat.component';
-import { FooterComponent } from './components/footer/footer.component';
-import { HeaderComponent } from './components/header/header.component';
-import { MenuComponent } from './components/menu/menu.component';
-import { OverviewComponent } from './components/overview/overview.component';
-import { ChatMessage, DashboardRoutine, DashboardTask, MessageRole, VoicePrompt } from './models/dashboard.models';
+import { ChatComponent } from '../chat/chat.component';
+import { FooterComponent } from '../footer/footer.component';
+import { HeaderComponent } from '../header/header.component';
+import { MenuComponent } from '../menu/menu.component';
+import { OverviewComponent } from '../overview/overview.component';
+import { ChatMessage, DashboardRoutine, DashboardTask, MessageRole } from '../../models/dashboard.models';
 
 interface SpeechRecognitionAlternativeLike {
   transcript: string;
@@ -56,32 +56,14 @@ interface SpeechRecognitionWindow extends Window {
   encapsulation: ViewEncapsulation.None,
 })
 export class HomeComponent implements OnDestroy {
-  readonly prompts: VoicePrompt[] = [
-    {
-      icon: '✳',
-      title: 'Plan my workout',
-      prompt: 'Plan a simple workout for me.',
-    },
-    {
-      icon: '+',
-      title: 'Add a task to study Angular',
-      prompt: 'Add a task to study Angular.',
-    },
-    {
-      icon: '▦',
-      title: 'Show today’s agenda',
-      prompt: 'Show today’s agenda.',
-    },
-  ];
-
   readonly tasks: DashboardTask[] = [
     { id: 1, title: 'Finish QUBA landing page design', category: 'Work', complete: false },
     { id: 2, title: 'Workout — Upper Body', category: 'Health', complete: false },
     { id: 3, title: 'Read 10 pages', category: 'Personal', complete: false },
   ];
   readonly routines: DashboardRoutine[] = [
-    { id: 'focus', title: 'Morning Focus', detail: '6:00 AM – 8:00 AM', icon: '✳' },
-    { id: 'workout', title: 'Workout', detail: '45 min · Daily', icon: '↗' },
+    { id: 'focus', title: 'Morning Focus', detail: '6:00 AM – 8:00 AM' },
+    { id: 'workout', title: 'Workout', detail: '45 min · Daily' },
   ];
 
   messages: ChatMessage[] = [];
@@ -91,7 +73,6 @@ export class HomeComponent implements OnDestroy {
   mobileMenuOpen = false;
   voiceNotice = '';
   voiceRepliesEnabled = false;
-  searchQuery = '';
   activeSection = 'Home';
   activeRoutineId: string | null = null;
 
@@ -101,39 +82,6 @@ export class HomeComponent implements OnDestroy {
 
   get canUseSpeechSynthesis(): boolean {
     return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-  }
-
-  get greeting(): string {
-    const hour = new Date().getHours();
-    if (hour < 12) {
-      return 'Good morning';
-    }
-    if (hour < 18) {
-      return 'Good afternoon';
-    }
-    return 'Good evening';
-  }
-
-  get todayLabel(): string {
-    return new Intl.DateTimeFormat(undefined, {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-    }).format(new Date());
-  }
-
-  get filteredTasks(): DashboardTask[] {
-    const query = this.searchQuery.trim().toLocaleLowerCase();
-    if (!query) {
-      return this.tasks;
-    }
-    return this.tasks.filter((task) =>
-      `${task.title} ${task.category}`.toLocaleLowerCase().includes(query),
-    );
-  }
-
-  get recentMessages(): ChatMessage[] {
-    return this.messages.slice(-3).reverse();
   }
 
   submitMessage(text: string): void {
@@ -186,7 +134,7 @@ export class HomeComponent implements OnDestroy {
     const speechWindow = window as SpeechRecognitionWindow;
     const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
     if (!Recognition) {
-      this.voiceNotice = 'Voice input is not available in this browser. You can still type a message.';
+      this.voiceNotice = 'Speech recognition is not available in this browser.';
       return;
     }
 
@@ -298,10 +246,10 @@ export class HomeComponent implements OnDestroy {
         category: 'Personal',
         complete: false,
       });
-      return 'Added “Study Angular” to today’s preview task list. You can check it off below.';
+      return 'Added “Study Angular” to your task list.';
     }
     if (normalized.includes('agenda')) {
-      return 'Here’s the sample agenda for today: Morning Workout at 9:00, Team Sync at 11:00, and a Lunch Break at 1:00. The schedule on your dashboard is a preview.';
+      return 'Calendar access is not connected yet. You can manage tasks and routines here.';
     }
     if (normalized.includes('workout')) {
       return 'Here’s a balanced 30-minute option: 5 minutes to warm up, 3 rounds of squats, push-ups, and lunges, then a few minutes to cool down. Adjust it to what feels good for you.';
@@ -319,25 +267,25 @@ export class HomeComponent implements OnDestroy {
       return `It’s ${new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date())} where you are.`;
     }
     if (normalized.includes('what can you do') || normalized === 'help') {
-      return 'I can help you plan a gentle day, find the words for a kind message, or take a quick mindful pause. Try one of the prompts on the welcome screen. This preview uses a few thoughtful on-device replies rather than a connected AI service.';
+      return 'I can help with tasks, routines, a workout idea, or a mindful pause. This preview uses local sample replies.';
     }
 
-    return 'Thanks for sharing that with me. This EVA preview can answer a few everyday prompts locally, but it isn’t connected to an AI service yet. Connect a secure server-side assistant endpoint to enable open-ended conversations — never put provider keys in the browser.';
+    return 'I’m a local preview and don’t have a connected AI service yet.';
   }
 
   private getVoiceErrorMessage(error: string): string {
     switch (error) {
       case 'not-allowed':
       case 'service-not-allowed':
-        return 'Microphone access was blocked. Allow it in your browser settings, or type your message instead.';
+        return 'Microphone access was blocked. Allow it in your browser settings and try again.';
       case 'no-speech':
-        return 'I didn’t catch any speech. Try again or type your message.';
+        return 'I didn’t catch any speech. Try again.';
       case 'audio-capture':
-        return 'No microphone was found. Check your device, or type your message instead.';
+        return 'No microphone was found. Check your device and try again.';
       case 'network':
-        return 'The browser speech service is unavailable right now. Try again or type your message.';
+        return 'The browser speech service is unavailable. Try again shortly.';
       default:
-        return 'Voice input stopped unexpectedly. Try again or type your message.';
+        return 'Voice input stopped unexpectedly. Try again.';
     }
   }
 

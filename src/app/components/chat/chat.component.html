@@ -1,68 +1,65 @@
-<div class="voice-card">
-  <div class="greeting-copy">
-    <p class="greeting-kicker">YOUR DAY, A LITTLE LIGHTER</p>
-    <h1>{{ greeting }}, Chaitanya <span aria-hidden="true">👋</span></h1>
-    <p class="greeting-subtitle">{{ isListening ? 'I’m listening… just speak naturally.' : 'I’m right here. Tap the mic when you’re ready.' }}</p>
-  </div>
-
-  <div class="voice-stage" [class.voice-stage-listening]="isListening">
-    <div class="sound-wave sound-wave-left" aria-hidden="true">
-      @for (bar of waveformBars; track bar) { <i></i> }
+<section class="voice-card card stack-lg" id="conversation" aria-label="Voice conversation with EVA">
+  <header class="voice-heading cluster">
+    <div class="voice-title">
+      <p class="text-caption">Voice assistant</p>
+      <h1 class="text-title">Talk to EVA</h1>
     </div>
-    <div class="voice-rings" aria-hidden="true"><span></span><span></span><span></span></div>
-    <button class="mic-orb" type="button" [class.mic-orb-active]="isListening" [attr.aria-pressed]="isListening" [attr.aria-label]="isListening ? 'Stop listening' : 'Start listening'" (click)="voiceInputToggled.emit()">
+  </header>
+
+  <div class="voice-control">
+    <button
+      class="btn btn-primary btn-icon voice-button"
+      type="button"
+      [attr.aria-pressed]="isListening"
+      [attr.aria-label]="isListening ? 'Stop listening' : 'Start listening'"
+      (click)="voiceInputToggled.emit()"
+    >
       @if (isListening) {
         <span class="mic-stop" aria-hidden="true"></span>
       } @else {
-        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="11" y="4" width="10" height="17" rx="5" /><path d="M7 15a9 9 0 0 0 18 0m-9 9v4m-5 0h10" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="12" rx="3"></rect>
+          <path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-4 0h8"></path>
+        </svg>
       }
     </button>
-    <div class="sound-wave sound-wave-right" aria-hidden="true">
-      @for (bar of waveformBars; track bar) { <i></i> }
-    </div>
+    <p class="text-small">{{ isListening ? 'Speak now. Tap the mic when you’re done.' : 'Tap the mic to speak.' }}</p>
   </div>
 
-  <button id="conversation" class="listening-pill" type="button" [class.listening-pill-active]="isListening" (click)="voiceInputToggled.emit()">
-    <span></span>{{ isListening ? 'Listening…' : 'Tap to speak' }}
-  </button>
-
-  @if (messages.length === 0) {
-    <p class="voice-caption"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h2l2-4 3 8 2-4h1" /></svg> Try saying:</p>
-    <div class="suggestion-chips" aria-label="Voice command examples">
-      @for (item of prompts; track item.title) {
-        <span>“{{ item.title }}”</span>
-      }
-    </div>
-  } @else {
-    <section class="conversation-panel" aria-label="Conversation with EVA">
-      <div class="conversation-heading">
-        <div class="conversation-title"><span class="conversation-mark" aria-hidden="true">✦</span><div><strong>Your conversation</strong><small>Speak naturally to keep going</small></div></div>
-        <button type="button" (click)="conversationCleared.emit()">New chat</button>
-      </div>
-      <div #conversationLog class="conversation-log" role="log" aria-live="polite" aria-relevant="additions">
-        @for (message of messages; track $index) {
-          <article class="chat-message" [class.chat-message-user]="message.role === 'user'">
-            @if (message.role === 'assistant') {
-              <span class="chat-avatar" aria-hidden="true">✦</span>
-            }
-            <div class="chat-message-content">
-              <div class="chat-message-meta"><strong>{{ message.role === 'assistant' ? 'EVA' : 'You' }}</strong><time>{{ message.time }}</time></div>
-              <p>{{ message.content }}</p>
-            </div>
-            @if (message.role === 'user') { <span class="chat-user-avatar" aria-hidden="true">C</span> }
-          </article>
-        }
-        @if (isThinking) {
-          <div class="chat-message" role="status" aria-label="EVA is thinking">
-            <span class="chat-avatar" aria-hidden="true">✦</span><div class="chat-message-content"><div class="chat-message-meta"><strong>EVA</strong><span>thinking</span></div><div class="chat-thinking"><i></i><i></i><i></i></div></div>
-          </div>
-        }
-      </div>
-    </section>
-  }
+  <p class="text-small speech-note">Speech recognition is provided by your browser.</p>
 
   @if (voiceNotice) {
-    <p class="voice-notice" [class.voice-notice-listening]="isListening" role="status">{{ voiceNotice }}</p>
+    <div class="alert" [class.alert-info]="isListening" [class.alert-danger]="!isListening" role="status">
+      {{ voiceNotice }}
+    </div>
   }
-  <p class="voice-privacy"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.8c0 2.9-2.1 5.4-5 6.5-2.9-1.1-5-3.6-5-6.5V4l5-2.2Z" /><path d="m6 7.8 1.4 1.4 2.8-3" /></svg> Voice transcription uses your browser’s speech service.</p>
-</div>
+
+  <section class="conversation-panel card" aria-label="Conversation">
+    <header class="card-header">
+      <h2 class="text-subtitle">Conversation</h2>
+      <button class="btn btn-ghost btn-sm" type="button" (click)="conversationCleared.emit()">
+        New conversation
+      </button>
+    </header>
+
+    <div #conversationLog class="conversation-log card-body" role="log" aria-live="polite" aria-relevant="additions">
+      @if (messages.length === 0 && !isThinking) {
+        <p class="text-small conversation-empty">Your conversation will appear here.</p>
+      }
+
+      @for (message of messages; track $index) {
+        <article class="chat-message surface" [class.chat-message-user]="message.role === 'user'">
+          <div class="chat-message-meta">
+            <strong>{{ message.role === 'assistant' ? 'EVA' : 'You' }}</strong>
+            <time class="text-small">{{ message.time }}</time>
+          </div>
+          <p>{{ message.content }}</p>
+        </article>
+      }
+
+      @if (isThinking) {
+        <p class="badge badge-primary" role="status">EVA is thinking</p>
+      }
+    </div>
+  </section>
+</section>

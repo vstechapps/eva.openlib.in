@@ -1,87 +1,55 @@
-<aside class="day-column" aria-label="Your day">
-  <section class="day-card card" id="your-day">
-    <div class="card-title-row">
-      <div class="card-title"><span class="section-icon calendar-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="5" width="13" height="12" rx="2" /><path d="M6.5 3v4m7-4v4M4 8.5h12" /></svg></span><h2>Your day</h2></div>
-      <span class="day-date">{{ todayLabel }} <span>⌄</span></span>
-    </div>
-    <div class="schedule">
-      <div class="schedule-item">
-        <span class="timeline-dot timeline-dot-active"></span><div class="schedule-time">9:00 AM</div>
-        <strong>Morning Workout</strong><span class="schedule-detail">45 min · Fitness</span>
-      </div>
-      <div class="schedule-item">
-        <span class="timeline-dot"></span><div class="schedule-time">11:00 AM</div>
-        <strong>Team Sync</strong><span class="schedule-detail">30 min · Work</span>
-      </div>
-      <div class="schedule-item">
-        <span class="timeline-dot"></span><div class="schedule-time">1:00 PM</div>
-        <strong>Lunch Break</strong><span class="schedule-detail">30 min</span>
-      </div>
-    </div>
-    <div class="insight-card">
-      <span class="insight-icon" aria-hidden="true">✧</span>
-      <div><strong>EVA insight</strong><p>A little progress adds up. Keep going! 💪</p></div>
-    </div>
-  </section>
-
-  <section class="note-card card" id="daily-note">
-    <div class="note-label"><span class="note-icon" aria-hidden="true">✎</span><strong>A note to yourself</strong></div>
-    <p class="note-text">Leave a little room to pause.</p>
-    <span class="note-footnote">A gentle reminder for today</span>
-  </section>
-</aside>
-
-<section class="overview-grid" aria-label="Your overview">
-  <article class="overview-card card" id="today-glance">
-    <div class="overview-card-heading">
-      <div class="card-title"><span class="section-icon task-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2" /><path d="m6.5 10 2.2 2.2 4.8-5" /></svg></span><h2>Today at a glance</h2></div>
-      <a href="#today-glance">View all <span>→</span></a>
-    </div>
-    <div class="task-list">
+<section class="overview-grid grid grid-2" aria-label="Tasks and routines">
+  <article class="card" id="today-glance">
+    <header class="card-header">
+      <h2 class="text-subtitle">Tasks</h2>
+      <span class="badge">{{ tasks.length }}</span>
+    </header>
+    <div class="card-body task-list">
       @for (task of tasks; track task.id) {
         <div class="task-row" [class.task-row-complete]="task.complete">
-          <button class="task-check" type="button" [attr.aria-pressed]="task.complete" [attr.aria-label]="(task.complete ? 'Mark incomplete: ' : 'Complete: ') + task.title" (click)="taskToggled.emit(task)">
-            @if (task.complete) { <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3.2 3.2L13 4.5" /></svg> }
+          <button
+            class="btn btn-ghost btn-icon task-check"
+            type="button"
+            [attr.aria-pressed]="task.complete"
+            [attr.aria-label]="(task.complete ? 'Mark incomplete: ' : 'Complete: ') + task.title"
+            (click)="taskToggled.emit(task)"
+          >
+            @if (task.complete) {
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3.2 3.2L13 4.5"></path></svg>
+            }
           </button>
-          <span class="task-title">{{ task.title }}</span><span class="category-tag" [class]="'category-tag category-' + task.category.toLowerCase()">{{ task.category }}</span>
+          <span class="task-title">{{ task.title }}</span>
+          <span class="badge">{{ task.category }}</span>
         </div>
       } @empty {
-        <p class="empty-tasks">No tasks match “{{ searchQuery }}”.</p>
+        <p class="text-small">No tasks yet.</p>
       }
     </div>
   </article>
 
-  <article class="overview-card card" id="routines">
-    <div class="overview-card-heading">
-      <div class="card-title"><span class="section-icon routine-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 13 4-4 3 3 5-6" /><path d="M11.5 6H16v4.5" /></svg></span><h2>Your routines</h2></div>
-      <a href="#routines">View all <span>→</span></a>
-    </div>
-    <div class="routine-list">
+  <article class="card" id="routines">
+    <header class="card-header">
+      <h2 class="text-subtitle">Routines</h2>
+      <span class="badge">{{ routines.length }}</span>
+    </header>
+    <div class="card-body routine-list">
       @for (routine of routines; track routine.id) {
         <div class="routine-row">
-          <span class="routine-symbol" aria-hidden="true">{{ routine.icon }}</span>
-          <div class="routine-copy"><strong>{{ routine.title }}</strong><small>{{ routine.detail }}</small></div>
-          <button class="routine-play" type="button" [class.routine-play-active]="activeRoutineId === routine.id" [attr.aria-label]="activeRoutineId === routine.id ? 'Stop ' + routine.title : 'Start ' + routine.title" (click)="routineToggled.emit(routine.id)">
-            @if (activeRoutineId === routine.id) { <span class="routine-stop"></span> } @else { <span class="routine-triangle"></span> }
+          <div class="routine-copy">
+            <strong>{{ routine.title }}</strong>
+            <span class="text-small">{{ routine.detail }}</span>
+          </div>
+          <button
+            class="btn btn-subtle btn-sm routine-action"
+            type="button"
+            [attr.aria-pressed]="activeRoutineId === routine.id"
+            (click)="routineToggled.emit(routine.id)"
+          >
+            {{ activeRoutineId === routine.id ? 'Stop' : 'Start' }}
           </button>
         </div>
-      }
-    </div>
-  </article>
-
-  <article class="overview-card card activity-card">
-    <div class="overview-card-heading">
-      <div class="card-title"><span class="section-icon activity-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="M10 6v4l3 2" /></svg></span><h2>Recent activity</h2></div>
-    </div>
-    <div class="activity-list">
-      @if (recentMessages.length) {
-        @for (message of recentMessages; track $index) {
-          <div class="activity-row"><span class="activity-bullet" [class.activity-bullet-user]="message.role === 'user'">{{ message.role === 'assistant' ? '✦' : '◉' }}</span><div class="activity-copy"><strong>{{ message.role === 'assistant' ? 'EVA replied' : 'You said' }}</strong><small>{{ message.content }}</small></div><time>{{ message.time }}</time></div>
-        }
-      } @else {
-        <div class="activity-row"><span class="activity-bullet">◉</span><div class="activity-copy"><strong>Morning check-in</strong><small>Your day is ready when you are</small></div><time>Just now</time></div>
-        <div class="activity-row"><span class="activity-bullet activity-bullet-check">✓</span><div class="activity-copy"><strong>Routine updated</strong><small>Morning Focus</small></div><time>1 hr ago</time></div>
-        <div class="activity-row"><span class="activity-bullet activity-bullet-calendar">▦</span><div class="activity-copy"><strong>Day planned</strong><small>Three moments on your agenda</small></div><time>2 hr ago</time></div>
+      } @empty {
+        <p class="text-small">No routines yet.</p>
       }
     </div>
   </article>

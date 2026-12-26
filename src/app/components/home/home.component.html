@@ -1,0 +1,41 @@
+<div class="eva-page app-shell">
+  <app-menu
+    [activeSection]="activeSection"
+    [isOpen]="mobileMenuOpen"
+    (sectionSelected)="setActiveSection($event)"
+    (closeMenu)="mobileMenuOpen = false"
+  ></app-menu>
+
+  <div class="main-column">
+    <app-header
+      [isListening]="isListening"
+      (openMenu)="mobileMenuOpen = true"
+    ></app-header>
+
+    <main class="dashboard-content container" id="home">
+      <div class="content-stack stack-lg">
+        <app-chat
+          [isListening]="isListening"
+          [isThinking]="isThinking"
+          [voiceNotice]="voiceNotice"
+          [messages]="messages"
+          (voiceInputToggled)="toggleVoiceInput()"
+          (conversationCleared)="startNewChat()"
+        ></app-chat>
+        <app-overview
+          [tasks]="tasks"
+          [routines]="routines"
+          [activeRoutineId]="activeRoutineId"
+          (taskToggled)="toggleTask($event)"
+          (routineToggled)="toggleRoutine($event)"
+        ></app-overview>
+      </div>
+    </main>
+
+    <app-footer
+      [canUseSpeechSynthesis]="canUseSpeechSynthesis"
+      [voiceRepliesEnabled]="voiceRepliesEnabled"
+      (voiceRepliesToggled)="toggleVoiceReplies()"
+    ></app-footer>
+  </div>
+</div>
