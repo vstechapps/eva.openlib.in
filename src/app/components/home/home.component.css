@@ -302,14 +302,6 @@
   align-items: center;
 }
 
-.workspace-kicker {
-  margin-bottom: var(--space-2xs);
-  color: var(--violet-400);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
 .task-list,
 .routine-list,
 .goal-list,

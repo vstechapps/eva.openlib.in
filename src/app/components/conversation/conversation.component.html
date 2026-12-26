@@ -8,7 +8,7 @@
 
   <div #conversationLog class="conversation-log card-body" role="log" aria-live="polite" aria-relevant="additions">
     @if (messages.length === 0 && !isThinking) {
-      <p class="text-small conversation-empty">Your conversation will appear here.</p>
+      <p class="text-small conversation-empty">No messages yet.</p>
     }
 
     @for (message of messages; track $index) {

@@ -17,21 +17,21 @@
     <main class="dashboard-content container">
       <div class="content-stack stack-lg" id="section-content">
         @if (activeSection === 'Home') {
-        <app-chat
-          [isListening]="isListening"
-          [isThinking]="isThinking"
-          [voiceNotice]="voiceNotice"
-          [pendingAction]="pendingAction"
-          (voiceInputToggled)="toggleVoiceInput()"
-        ></app-chat>
+          <app-chat
+            [isListening]="isListening"
+            [isThinking]="isThinking"
+            [voiceNotice]="voiceNotice"
+            [pendingAction]="pendingAction"
+            (voiceInputToggled)="toggleVoiceInput()"
+          ></app-chat>
         }
         @if (isOverviewSection(activeSection)) {
-        <app-overview
-          [section]="activeSection"
-          [tasks]="tasks"
-          [routines]="routines"
-          [goals]="goals"
-        ></app-overview>
+          <app-overview
+            [section]="activeSection"
+            [tasks]="tasks"
+            [routines]="routines"
+            [goals]="goals"
+          ></app-overview>
         }
         @if (activeSection === 'Conversations') {
           <app-conversation
@@ -46,30 +46,20 @@
           <section class="workspace-section card stack-lg" id="settings" aria-labelledby="settings-title">
             <header class="card-header">
               <div>
-                <p class="text-small workspace-kicker">PREFERENCES</p>
                 <h1 class="text-title" id="settings-title">Settings</h1>
               </div>
             </header>
             <div class="settings-list">
               <div class="settings-row">
-                <div class="workspace-item-copy">
-                  <strong>Appearance</strong>
-                  <span class="text-small">The interface theme used by EVA</span>
-                </div>
+                <strong>Appearance</strong>
                 <span class="badge">Elevate dark</span>
               </div>
               <div class="settings-row">
-                <div class="workspace-item-copy">
-                  <strong>Language</strong>
-                  <span class="text-small">Language used for voice recognition</span>
-                </div>
+                <strong>Language</strong>
                 <span class="badge">Browser default</span>
               </div>
               <div class="settings-row">
-                <div class="workspace-item-copy">
-                  <strong>Voice replies</strong>
-                  <span class="text-small">Mute or unmute replies from the header</span>
-                </div>
+                <strong>Voice replies</strong>
                 <span class="badge">{{ voiceRepliesEnabled ? 'On' : 'Muted' }}</span>
               </div>
             </div>
