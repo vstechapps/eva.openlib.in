@@ -1,0 +1,54 @@
+<div class="experience-page">
+  <div class="product-stage">
+    <div class="app-shell">
+      <app-menu
+        [activeSection]="activeSection"
+        [isOpen]="mobileMenuOpen"
+        [messageCount]="messages.length"
+        (sectionSelected)="setActiveSection($event)"
+        (closeMenu)="mobileMenuOpen = false"
+      ></app-menu>
+
+      <div class="main-column">
+        <app-header
+          [searchQuery]="searchQuery"
+          (searchQueryChange)="searchQuery = $event"
+          (settingsSelected)="setActiveSection('Settings')"
+          (openMenu)="mobileMenuOpen = true"
+        ></app-header>
+
+        <main class="dashboard-content" id="home">
+          <div class="hero-grid">
+            <app-chat
+              [greeting]="greeting"
+              [isListening]="isListening"
+              [isThinking]="isThinking"
+              [voiceNotice]="voiceNotice"
+              [messages]="messages"
+              [prompts]="prompts"
+              (voiceInputToggled)="toggleVoiceInput()"
+              (conversationCleared)="startNewChat()"
+            ></app-chat>
+            <app-overview
+              [todayLabel]="todayLabel"
+              [tasks]="filteredTasks"
+              [routines]="routines"
+              [messages]="messages"
+              [searchQuery]="searchQuery"
+              [activeRoutineId]="activeRoutineId"
+              (taskToggled)="toggleTask($event)"
+              (routineToggled)="toggleRoutine($event)"
+            ></app-overview>
+          </div>
+        </main>
+      </div>
+    </div>
+
+  </div>
+
+  <app-footer
+    [canUseSpeechSynthesis]="canUseSpeechSynthesis"
+    [voiceRepliesEnabled]="voiceRepliesEnabled"
+    (voiceRepliesToggled)="toggleVoiceReplies()"
+  ></app-footer>
+</div>

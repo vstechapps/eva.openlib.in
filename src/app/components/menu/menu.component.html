@@ -1,0 +1,51 @@
+@if (isOpen) {
+  <button class="sidebar-scrim" type="button" aria-label="Close navigation" (click)="closeMenu.emit()"></button>
+}
+
+<aside class="sidebar side-nav" [class.sidebar-open]="isOpen" aria-label="Main navigation">
+  <a class="brand" href="#home" aria-label="EVA home" (click)="sectionSelected.emit('Home')">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32"><path d="M16 3.5c2.2 6.2 3.7 7.7 9.9 9.9-6.2 2.2-7.7 3.7-9.9 9.9-2.2-6.2-3.7-7.7-9.9-9.9 6.2-2.2 7.7-3.7 9.9-9.9Z" /><path d="M25.5 20c.9 2.6 1.5 3.1 4 4-2.5.9-3.1 1.5-4 4-.9-2.5-1.5-3.1-4-4 2.5-.9 3.1-1.4 4-4Z" /></svg>
+    </span>
+    <span class="brand-name">EVA</span>
+  </a>
+
+  <nav class="side-links" aria-label="Workspace">
+    <a class="side-link" href="#home" [class.side-link-active]="activeSection === 'Home'" (click)="sectionSelected.emit('Home')">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 9 7-6 7 6v7a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1V9Z" /></svg><span>Home</span>
+    </a>
+    <a class="side-link" href="#conversation" [class.side-link-active]="activeSection === 'Conversations'" (click)="sectionSelected.emit('Conversations')">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12A1.5 1.5 0 0 1 17.5 6v7a1.5 1.5 0 0 1-1.5 1.5H9l-4.5 3v-3.2A1.5 1.5 0 0 1 3.5 13V6A1.5 1.5 0 0 1 5 4.5Z" /><path d="M7 8h6m-6 3h4" /></svg><span>Conversations</span>
+      @if (messageCount) { <span class="nav-count">{{ messageCount }}</span> }
+    </a>
+    <a class="side-link" href="#today-glance" [class.side-link-active]="activeSection === 'Tasks'" (click)="sectionSelected.emit('Tasks')">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2" /><path d="m6.5 10 2.2 2.2 4.8-5" /></svg><span>Tasks</span>
+    </a>
+    <a class="side-link" href="#routines" [class.side-link-active]="activeSection === 'Routines'" (click)="sectionSelected.emit('Routines')">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="5" width="13" height="12" rx="2" /><path d="M6.5 3v4m7-4v4M4 8.5h12M7 12h2m2.5 0H14" /></svg><span>Routines</span>
+    </a>
+    <a class="side-link" href="#daily-note" [class.side-link-active]="activeSection === 'Notes'" (click)="sectionSelected.emit('Notes')">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5h7l3 3V16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" /><path d="M12 3.5V7h3m-7 3h4m-4 3h4" /></svg><span>Notes</span>
+    </a>
+    <a class="side-link" href="#integrations" [class.side-link-active]="activeSection === 'Integrations'" (click)="sectionSelected.emit('Integrations')">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3.5a2 2 0 0 1 4 0v1a2 2 0 0 0 2 2h1a2 2 0 0 1 0 4h-1a2 2 0 0 0-2 2v1a2 2 0 0 1-4 0v-1a2 2 0 0 0-2-2H5a2 2 0 0 1 0-4h1a2 2 0 0 0 2-2v-1Z" /><circle cx="10" cy="9" r="1.5" /></svg><span>Integrations</span>
+    </a>
+    <a class="side-link side-link-settings" href="#voice-settings" [class.side-link-active]="activeSection === 'Settings'" (click)="sectionSelected.emit('Settings')">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.3 3.5h3.4l.5 1.7 1.4.8 1.7-.5 1.7 3-1.2 1.2v1.6l1.2 1.2-1.7 3-1.7-.5-1.4.8-.5 1.7H8.3l-.5-1.7-1.4-.8-1.7.5-1.7-3 1.2-1.2v-1.6L3 8.5l1.7-3 1.7.5 1.4-.8.5-1.7Z" /><circle cx="10" cy="10.5" r="2.2" /></svg><span>Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="personal-card">
+      <span class="personal-spark" aria-hidden="true">✦</span>
+      <strong>Your personal assistant, always here.</strong>
+      <span class="personal-caption">A little help, whenever you need it.</span>
+      <a href="#voice-flow" (click)="sectionSelected.emit('Home')">How EVA works <span>→</span></a>
+    </div>
+    <div class="profile-row">
+      <span class="profile-avatar" aria-hidden="true">C</span>
+      <span class="profile-copy"><strong>Chaitanya</strong><small>Personal space</small></span>
+      <span class="profile-menu" aria-hidden="true">···</span>
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,34 @@
+<section class="support-grid" aria-label="About EVA">
+  <article class="support-card journey-card card" id="voice-flow">
+    <div class="support-heading"><span class="support-title">Your voice, your way</span><span class="support-caption">A simple, thoughtful flow</span></div>
+    <div class="journey-steps">
+      <div class="journey-step"><span class="journey-icon">🎙</span><strong>Speak</strong><small>Tap the mic</small></div><span class="journey-arrow">→</span>
+      <div class="journey-step"><span class="journey-icon journey-icon-soft">⌁</span><strong>Transcribe</strong><small>Browser speech</small></div><span class="journey-arrow">→</span>
+      <div class="journey-step"><span class="journey-icon journey-icon-soft">✦</span><strong>Respond</strong><small>Local preview</small></div><span class="journey-arrow">→</span>
+      <div class="journey-step"><span class="journey-icon journey-icon-purple">♫</span><strong>Speak back</strong><small>Optional voice</small></div>
+    </div>
+  </article>
+
+  <article class="support-card stack-card card" id="integrations">
+    <div class="support-heading"><span class="support-title">Built for everyday</span><span class="support-caption">Small, thoughtful tools</span></div>
+    <div class="stack-list">
+      <div><span class="stack-badge stack-angular">A</span><span><strong>Angular</strong><small>Responsive interface</small></span></div>
+      <div><span class="stack-badge stack-voice">⌁</span><span><strong>Browser voice</strong><small>Speech API, when available</small></span></div>
+      <div><span class="stack-badge stack-pages">↗</span><span><strong>GitHub Pages</strong><small>Static hosting</small></span></div>
+    </div>
+  </article>
+
+  <article class="support-card privacy-card card" id="voice-settings">
+    <div class="support-heading"><span class="support-title">Made to feel personal</span><span class="support-caption">You’re always in control</span></div>
+    <div class="privacy-feature"><span class="feature-check">✓</span><span>Voice-first conversations</span></div>
+    <div class="privacy-feature"><span class="feature-check">✓</span><span>Optional spoken replies</span></div>
+    <div class="privacy-feature"><span class="feature-check">✓</span><span>No connected AI backend yet</span></div>
+    @if (canUseSpeechSynthesis) {
+      <button class="speech-setting" type="button" [attr.aria-pressed]="voiceRepliesEnabled" (click)="voiceRepliesToggled.emit()">
+        <span>Speak replies aloud</span><span class="toggle-track" [class.toggle-track-on]="voiceRepliesEnabled"><i></i></span>
+      </button>
+    }
+  </article>
+</section>
+
+<footer class="page-footer"><span>eva<span>.</span> Everyday, a little easier.</span><span>Made with a little care <b>✦</b></span></footer>
