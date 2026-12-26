@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-footer',
@@ -7,7 +7,4 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   styleUrl: './footer.component.css',
 })
 export class FooterComponent {
-  @Input() canUseSpeechSynthesis = false;
-  @Input() voiceRepliesEnabled = false;
-  @Output() voiceRepliesToggled = new EventEmitter<void>();
 }

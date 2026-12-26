@@ -1,65 +1,47 @@
-<section class="voice-card card stack-lg" id="conversation" aria-label="Voice conversation with EVA">
+<section class="voice-card card stack-lg" id="home" aria-label="Voice assistant">
   <header class="voice-heading cluster">
     <div class="voice-title">
-      <p class="text-caption">Voice assistant</p>
-      <h1 class="text-title">Talk to EVA</h1>
+      <h1 class="text-title">Everyday Voice Assistant</h1>
     </div>
   </header>
 
-  <div class="voice-control">
+  <div class="voice-stage" [class.voice-stage-listening]="isListening">
+    <div class="voice-wave voice-wave-left" aria-hidden="true">
+      @for (bar of waveformBars; track bar) { <i></i> }
+    </div>
+    <div class="voice-rings" aria-hidden="true">
+      <span class="voice-orbit voice-orbit-one"></span>
+      <span class="voice-orbit voice-orbit-two"></span>
+      <span class="voice-orbit voice-orbit-three"></span>
+      <span class="voice-orbit voice-orbit-four"></span>
+    </div>
     <button
       class="btn btn-primary btn-icon voice-button"
       type="button"
       [attr.aria-pressed]="isListening"
       [attr.aria-label]="isListening ? 'Stop listening' : 'Start listening'"
+      [disabled]="isThinking || pendingAction !== null"
       (click)="voiceInputToggled.emit()"
     >
-      @if (isListening) {
-        <span class="mic-stop" aria-hidden="true"></span>
-      } @else {
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="9" y="3" width="6" height="12" rx="3"></rect>
-          <path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-4 0h8"></path>
-        </svg>
-      }
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="11" y="4" width="10" height="17" rx="5"></rect>
+        <path d="M7 15a9 9 0 0 0 18 0m-9 9v4m-5 0h10"></path>
+      </svg>
     </button>
-    <p class="text-small">{{ isListening ? 'Speak now. Tap the mic when you’re done.' : 'Tap the mic to speak.' }}</p>
+    <div class="voice-wave voice-wave-right" aria-hidden="true">
+      @for (bar of waveformBars; track bar) { <i></i> }
+    </div>
   </div>
-
-  <p class="text-small speech-note">Speech recognition is provided by your browser.</p>
+  <p class="text-small voice-instruction">{{ isListening ? 'Listening. Tap the mic to stop.' : 'Tap the mic to speak.' }}</p>
 
   @if (voiceNotice) {
-    <div class="alert" [class.alert-info]="isListening" [class.alert-danger]="!isListening" role="status">
+    <div
+      class="alert"
+      [class.alert-info]="isListening || isThinking || pendingAction !== null"
+      [class.alert-danger]="!isListening && !isThinking && pendingAction === null"
+      role="status"
+    >
       {{ voiceNotice }}
     </div>
   }
-
-  <section class="conversation-panel card" aria-label="Conversation">
-    <header class="card-header">
-      <h2 class="text-subtitle">Conversation</h2>
-      <button class="btn btn-ghost btn-sm" type="button" (click)="conversationCleared.emit()">
-        New conversation
-      </button>
-    </header>
-
-    <div #conversationLog class="conversation-log card-body" role="log" aria-live="polite" aria-relevant="additions">
-      @if (messages.length === 0 && !isThinking) {
-        <p class="text-small conversation-empty">Your conversation will appear here.</p>
-      }
-
-      @for (message of messages; track $index) {
-        <article class="chat-message surface" [class.chat-message-user]="message.role === 'user'">
-          <div class="chat-message-meta">
-            <strong>{{ message.role === 'assistant' ? 'EVA' : 'You' }}</strong>
-            <time class="text-small">{{ message.time }}</time>
-          </div>
-          <p>{{ message.content }}</p>
-        </article>
-      }
-
-      @if (isThinking) {
-        <p class="badge badge-primary" role="status">EVA is thinking</p>
-      }
-    </div>
-  </section>
 </section>

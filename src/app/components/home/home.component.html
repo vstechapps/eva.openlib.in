@@ -8,34 +8,76 @@
 
   <div class="main-column">
     <app-header
-      [isListening]="isListening"
+      [canUseSpeechSynthesis]="canUseSpeechSynthesis"
+      [voiceRepliesEnabled]="voiceRepliesEnabled"
       (openMenu)="mobileMenuOpen = true"
+      (voiceRepliesToggled)="toggleVoiceReplies()"
     ></app-header>
 
-    <main class="dashboard-content container" id="home">
-      <div class="content-stack stack-lg">
+    <main class="dashboard-content container">
+      <div class="content-stack stack-lg" id="section-content">
+        @if (activeSection === 'Home') {
         <app-chat
           [isListening]="isListening"
           [isThinking]="isThinking"
           [voiceNotice]="voiceNotice"
-          [messages]="messages"
+          [pendingAction]="pendingAction"
           (voiceInputToggled)="toggleVoiceInput()"
-          (conversationCleared)="startNewChat()"
         ></app-chat>
+        }
+        @if (isOverviewSection(activeSection)) {
         <app-overview
+          [section]="activeSection"
           [tasks]="tasks"
           [routines]="routines"
-          [activeRoutineId]="activeRoutineId"
-          (taskToggled)="toggleTask($event)"
-          (routineToggled)="toggleRoutine($event)"
+          [goals]="goals"
         ></app-overview>
+        }
+        @if (activeSection === 'Conversations') {
+          <app-conversation
+            [isThinking]="isThinking"
+            [messages]="messages"
+            [pendingAction]="pendingAction"
+            (conversationCleared)="startNewChat()"
+            (actionConfirmation)="handleActionConfirmation($event)"
+          ></app-conversation>
+        }
+        @if (activeSection === 'Settings') {
+          <section class="workspace-section card stack-lg" id="settings" aria-labelledby="settings-title">
+            <header class="card-header">
+              <div>
+                <p class="text-small workspace-kicker">PREFERENCES</p>
+                <h1 class="text-title" id="settings-title">Settings</h1>
+              </div>
+            </header>
+            <div class="settings-list">
+              <div class="settings-row">
+                <div class="workspace-item-copy">
+                  <strong>Appearance</strong>
+                  <span class="text-small">The interface theme used by EVA</span>
+                </div>
+                <span class="badge">Elevate dark</span>
+              </div>
+              <div class="settings-row">
+                <div class="workspace-item-copy">
+                  <strong>Language</strong>
+                  <span class="text-small">Language used for voice recognition</span>
+                </div>
+                <span class="badge">Browser default</span>
+              </div>
+              <div class="settings-row">
+                <div class="workspace-item-copy">
+                  <strong>Voice replies</strong>
+                  <span class="text-small">Mute or unmute replies from the header</span>
+                </div>
+                <span class="badge">{{ voiceRepliesEnabled ? 'On' : 'Muted' }}</span>
+              </div>
+            </div>
+          </section>
+        }
       </div>
     </main>
 
-    <app-footer
-      [canUseSpeechSynthesis]="canUseSpeechSynthesis"
-      [voiceRepliesEnabled]="voiceRepliesEnabled"
-      (voiceRepliesToggled)="toggleVoiceReplies()"
-    ></app-footer>
+    <app-footer></app-footer>
   </div>
 </div>

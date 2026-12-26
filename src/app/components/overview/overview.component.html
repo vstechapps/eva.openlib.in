@@ -1,56 +1,108 @@
-<section class="overview-grid grid grid-2" aria-label="Tasks and routines">
-  <article class="card" id="today-glance">
+@if (section === 'Tasks') {
+  <section class="workspace-section card stack-lg" id="tasks" aria-labelledby="tasks-title">
     <header class="card-header">
-      <h2 class="text-subtitle">Tasks</h2>
-      <span class="badge">{{ tasks.length }}</span>
+      <div>
+        <p class="text-small workspace-kicker">YOUR DAY</p>
+        <h1 class="text-title" id="tasks-title">Tasks</h1>
+      </div>
+      <span class="badge">{{ tasks.length }} planned</span>
     </header>
-    <div class="card-body task-list">
+    <div class="task-list">
       @for (task of tasks; track task.id) {
-        <div class="task-row" [class.task-row-complete]="task.complete">
-          <button
-            class="btn btn-ghost btn-icon task-check"
-            type="button"
-            [attr.aria-pressed]="task.complete"
-            [attr.aria-label]="(task.complete ? 'Mark incomplete: ' : 'Complete: ') + task.title"
-            (click)="taskToggled.emit(task)"
-          >
-            @if (task.complete) {
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3.2 3.2L13 4.5"></path></svg>
-            }
-          </button>
-          <span class="task-title">{{ task.title }}</span>
-          <span class="badge">{{ task.category }}</span>
-        </div>
+        <article class="task-row" [class.task-row-complete]="task.complete">
+          <span class="task-status" [class.task-status-complete]="task.complete" aria-hidden="true">
+            @if (task.complete) { ✓ } @else { • }
+          </span>
+          <div class="workspace-item-copy">
+            <strong class="task-title">{{ task.title }}</strong>
+            <span class="text-small">{{ task.category }}</span>
+          </div>
+          <span class="badge">{{ task.complete ? 'Complete' : 'Planned' }}</span>
+        </article>
       } @empty {
-        <p class="text-small">No tasks yet.</p>
+        <p class="text-small">No tasks planned yet.</p>
       }
     </div>
-  </article>
-
-  <article class="card" id="routines">
+  </section>
+} @else if (section === 'Routines') {
+  <section class="workspace-section card stack-lg" id="routines" aria-labelledby="routines-title">
     <header class="card-header">
-      <h2 class="text-subtitle">Routines</h2>
-      <span class="badge">{{ routines.length }}</span>
+      <div>
+        <p class="text-small workspace-kicker">REPEATABLE HABITS</p>
+        <h1 class="text-title" id="routines-title">Routines</h1>
+      </div>
+      <span class="badge">{{ routines.length }} routines</span>
     </header>
-    <div class="card-body routine-list">
+    <div class="routine-list">
       @for (routine of routines; track routine.id) {
-        <div class="routine-row">
+        <article class="routine-row">
+          <div class="routine-mark" aria-hidden="true">↻</div>
           <div class="routine-copy">
             <strong>{{ routine.title }}</strong>
             <span class="text-small">{{ routine.detail }}</span>
           </div>
-          <button
-            class="btn btn-subtle btn-sm routine-action"
-            type="button"
-            [attr.aria-pressed]="activeRoutineId === routine.id"
-            (click)="routineToggled.emit(routine.id)"
-          >
-            {{ activeRoutineId === routine.id ? 'Stop' : 'Start' }}
-          </button>
-        </div>
+          <span class="badge">Scheduled</span>
+        </article>
       } @empty {
-        <p class="text-small">No routines yet.</p>
+        <p class="text-small">No routines added yet.</p>
       }
     </div>
-  </article>
-</section>
+  </section>
+} @else if (section === 'Goals') {
+  <section class="workspace-section card stack-lg" id="goals" aria-labelledby="goals-title">
+    <header class="card-header">
+      <div>
+        <p class="text-small workspace-kicker">WHAT YOU'RE WORKING TOWARD</p>
+        <h1 class="text-title" id="goals-title">Goals</h1>
+      </div>
+      <span class="badge">{{ goals.length }} active</span>
+    </header>
+    <div class="goal-list">
+      @for (goal of goals; track goal.id) {
+        <article class="goal-row">
+          <div class="goal-copy">
+            <div class="workspace-item-copy">
+              <strong>{{ goal.title }}</strong>
+              <span class="text-small">{{ goal.detail }}</span>
+            </div>
+            <span class="text-small">{{ goal.progress }}%</span>
+          </div>
+          <div class="goal-progress" role="img" [attr.aria-label]="goal.progress + '% complete'">
+            <span [style.width.%]="goal.progress"></span>
+          </div>
+        </article>
+      } @empty {
+        <p class="text-small">No goals added yet.</p>
+      }
+    </div>
+  </section>
+} @else if (section === 'Profile') {
+  <section class="workspace-section card stack-lg" id="profile" aria-labelledby="profile-title">
+    <header class="card-header">
+      <div>
+        <p class="text-small workspace-kicker">ABOUT YOU</p>
+        <h1 class="text-title" id="profile-title">Profile</h1>
+      </div>
+    </header>
+    <form class="profile-form" (submit)="$event.preventDefault()">
+      <label class="profile-field">
+        <span>Name</span>
+        <input type="text" name="name" autocomplete="name" placeholder="Enter your name">
+      </label>
+      <label class="profile-field">
+        <span>Gender</span>
+        <select name="gender">
+          <option value="" selected disabled>Select gender</option>
+          <option value="woman">Woman</option>
+          <option value="man">Man</option>
+          <option value="non-binary">Non-binary</option>
+          <option value="prefer-not-to-say">Prefer not to say</option>
+        </select>
+      </label>
+      <label class="profile-field">
+        <span>Date of birth</span>
+        <input type="date" name="birthDate" autocomplete="bday">
+      </label>
+    </form>
+  </section>
+}

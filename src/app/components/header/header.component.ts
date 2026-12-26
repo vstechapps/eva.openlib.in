@@ -7,6 +7,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   styleUrl: './header.component.css',
 })
 export class HeaderComponent {
-  @Input() isListening = false;
+  @Input() canUseSpeechSynthesis = false;
+  @Input() voiceRepliesEnabled = true;
   @Output() openMenu = new EventEmitter<void>();
+  @Output() voiceRepliesToggled = new EventEmitter<void>();
 }

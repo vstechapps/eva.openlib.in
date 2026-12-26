@@ -1,9 +1,36 @@
 <header class="nav eva-topbar">
   <button class="btn btn-ghost btn-icon mobile-menu-button" type="button" aria-label="Open navigation" (click)="openMenu.emit()">
-    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"></path></svg>
+    <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 6h16M4 12h16M4 18h16"></path>
+    </svg>
   </button>
-  <span class="topbar-label">EVA</span>
-  <span class="badge" [class.badge-success]="!isListening" [class.badge-warning]="isListening">
-    {{ isListening ? 'Listening' : 'Ready' }}
-  </span>
+  <a class="topbar-brand" href="#home" aria-label="EVA home">
+    <svg class="brand-logo" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M14 3c2 7 4 9 11 11-7 2-9 4-11 11-2-7-4-9-11-11C10 12 12 10 14 3Z"></path>
+      <path d="M30 23c1.2 3.5 2.5 4.8 6 6-3.5 1.2-4.8 2.5-6 6-1.2-3.5-2.5-4.8-6-6 3.5-1.2 4.8-2.5 6-6Z"></path>
+    </svg>
+    <span>EVA</span>
+  </a>
+  @if (canUseSpeechSynthesis) {
+    <button
+      class="btn btn-ghost btn-icon voice-reply-button"
+      type="button"
+      [attr.aria-pressed]="voiceRepliesEnabled"
+      [attr.aria-label]="voiceRepliesEnabled ? 'Mute voice replies' : 'Unmute voice replies'"
+      [attr.title]="voiceRepliesEnabled ? 'Mute voice replies' : 'Unmute voice replies'"
+      (click)="voiceRepliesToggled.emit()"
+    >
+      @if (voiceRepliesEnabled) {
+        <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9H4Z"></path>
+          <path d="M16 9a5 5 0 0 1 0 6m2.5-8.5a8.5 8.5 0 0 1 0 11"></path>
+        </svg>
+      } @else {
+        <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9H4Z"></path>
+          <path d="m17 9 5 6m0-6-5 6"></path>
+        </svg>
+      }
+    </button>
+  }
 </header>

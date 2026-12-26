@@ -18,3 +18,10 @@ export interface DashboardRoutine {
   title: string;
   detail: string;
 }
+
+export interface DashboardGoal {
+  id: string;
+  title: string;
+  detail: string;
+  progress: number;
+}
