@@ -25,6 +25,9 @@ export class ChatComponent {
     if (event.type === 'SpeechInput' && event.data!=null) {
       this.text = event.data.text;
     }
+    if (event.type === 'SpeechEnd') {
+      this.isListening = false;
+    }
   }
 
   listenClick() {
