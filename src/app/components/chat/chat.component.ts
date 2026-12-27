@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import type { AssistantAction } from '../../models/assistant.models';
+import { FirebaseEvent, FirebaseListener } from '../../services/firebase.listener';
 
 @Component({
   selector: 'app-chat',
@@ -8,11 +9,31 @@ import type { AssistantAction } from '../../models/assistant.models';
   styleUrl: './chat.component.css',
 })
 export class ChatComponent {
-  @Input() isListening = false;
-  @Input() isThinking = false;
-  @Input() voiceNotice = '';
-  @Input() pendingAction: AssistantAction | null = null;
-  @Output() voiceInputToggled = new EventEmitter<void>();
+  isListening = false;
+  text = '';
 
   readonly waveformBars = Array.from({ length: 13 }, (_, index) => index);
+
+  constructor(private firebaseListener: FirebaseListener) {
+    this.firebaseListener.events$.subscribe((event) => this.handleFirebaseEvent(event));
+    if(Speech!=null && Speech!=undefined){
+      Speech.init();
+    }
+  }
+
+  private handleFirebaseEvent(event: FirebaseEvent): void {
+    if (event.type === 'SpeechInput' && event.data!=null) {
+      this.text = event.data.text;
+    }
+  }
+
+  listenClick() {
+    if(!this.isListening) {
+      Speech.start();
+      this.isListening = true;
+    }else{
+      Speech.stop();
+      this.isListening = false;
+    }
+  }
 }

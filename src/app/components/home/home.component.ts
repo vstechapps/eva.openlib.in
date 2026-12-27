@@ -11,7 +11,6 @@ import type { AssistantAction, AssistantStateSnapshot } from '../../models/assis
 import type { ChatMessage, DashboardGoal, DashboardRoutine, DashboardTask } from '../../models/dashboard.models';
 import { ActionExecutorService } from '../../services/action-executor.service';
 import { AssistantStateService } from '../../services/assistant-state.service';
-import { AudioRecorderService } from '../../services/audio-recorder.service';
 import { CommandMatcherService } from '../../services/command-matcher.service';
 import { LlmActionService } from '../../services/llm-action.service';
 import { SpeechToTextService } from '../../services/speech-to-text.service';
@@ -56,7 +55,6 @@ export class HomeComponent implements OnDestroy {
   private requestGeneration = 0;
 
   constructor(
-    private readonly recorder: AudioRecorderService,
     private readonly speechToText: SpeechToTextService,
     private readonly commandMatcher: CommandMatcherService,
     private readonly llmAction: LlmActionService,
@@ -114,33 +112,13 @@ export class HomeComponent implements OnDestroy {
 
     const generation = ++this.requestGeneration;
     this.assistantState.setPhase('requestingPermission');
-    try {
-      await this.recorder.start(() => {
-        void this.finishRecording();
-      });
-      if (generation !== this.requestGeneration) {
-        await this.recorder.cancel();
-        return;
-      }
-      this.assistantState.setPhase('recording');
-    } catch (error: unknown) {
-      if (generation === this.requestGeneration) {
-        this.assistantState.setError(this.errorMessage(error));
-      }
-    }
+    
   }
 
   async startNewChat(): Promise<void> {
     this.requestGeneration += 1;
     this.cancelRequests$.next();
-    if (this.recorder.isRecording) {
-      try {
-        await this.recorder.cancel();
-      } catch (error: unknown) {
-        this.assistantState.setError(this.errorMessage(error));
-        return;
-      }
-    }
+   
     this.assistantState.clearConversation();
     this.mobileMenuOpen = false;
     window.speechSynthesis?.cancel();
@@ -183,40 +161,26 @@ export class HomeComponent implements OnDestroy {
     this.cancelRequests$.complete();
     this.stateSubscription.unsubscribe();
     window.speechSynthesis?.cancel();
-    if (this.recorder.isRecording) {
-      void this.recorder.cancel().catch((error: unknown) => {
-        console.error('Unable to release microphone resources:', error);
-      });
-    }
+   
   }
 
   private async finishRecording(): Promise<void> {
-    if (!this.recorder.isRecording || this.isThinking) {
-      return;
-    }
+   
 
     const generation = ++this.requestGeneration;
     this.assistantState.setPhase('processing', 'Preparing recording…');
     try {
-      const recording = await this.recorder.stop();
       if (generation !== this.requestGeneration) {
         return;
       }
 
       this.assistantState.setPhase('transcribing', 'Transcribing…');
-      const result = await firstValueFrom(
-        this.speechToText.transcribe(recording, navigator.language).pipe(takeUntil(this.cancelRequests$)),
-      );
+      
       if (generation !== this.requestGeneration) {
         return;
       }
 
-      this.assistantState.appendMessage('user', result.text);
-      if (result.confidence !== undefined && result.confidence < 0.55) {
-        this.assistantState.setError('I could not hear that clearly. Please try again.');
-        return;
-      }
-      await this.resolveRequest(result.text, generation);
+      
     } catch (error: unknown) {
       if (generation === this.requestGeneration) {
         this.assistantState.setError(this.errorMessage(error));

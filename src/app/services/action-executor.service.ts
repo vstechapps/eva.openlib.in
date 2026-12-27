@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import type { ActionArgument, AssistantAction } from '../models/assistant.models';
-import { AudioRecorderService } from './audio-recorder.service';
 import { AssistantStateService } from './assistant-state.service';
 
 interface ActionDefinition {
@@ -24,7 +23,6 @@ export class ActionExecutorService {
   private readonly registry: Record<string, ActionDefinition>;
 
   constructor(
-    private readonly recorder: AudioRecorderService,
     private readonly state: AssistantStateService,
   ) {
     this.registry = {
@@ -76,7 +74,6 @@ export class ActionExecutorService {
       stop_listening: {
         validate: (args) => isExactRecord(args, []),
         execute: async () => {
-          await this.recorder.cancel();
           this.state.setPhase('idle');
           return 'Microphone capture stopped.';
         },

@@ -18,11 +18,6 @@
       <div class="content-stack stack-lg" id="section-content">
         @if (activeSection === 'Home') {
           <app-chat
-            [isListening]="isListening"
-            [isThinking]="isThinking"
-            [voiceNotice]="voiceNotice"
-            [pendingAction]="pendingAction"
-            (voiceInputToggled)="toggleVoiceInput()"
           ></app-chat>
         }
         @if (isOverviewSection(activeSection)) {
