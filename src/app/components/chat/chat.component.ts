@@ -65,6 +65,11 @@ export class ChatComponent implements OnDestroy {
         this.text= event.data.text;
       }
     }
+    if(event.type=="LISTENING" && event.data!=null && event.data.action==="stop"){
+      this.shouldListen = false;
+      this.clearInactivityTimeout();
+      Speech.stop();
+    }
   }
 
   listenClick() {
