@@ -26,7 +26,6 @@ export class ActionExecutor {
         }},
         {name:'stopListening',expressions:["stop|end","listen"],execute:()=>{
            Firebase.publish('LISTENING',{action:'stop'});
-           Voice.speak('Listening stopped');
         }}
     ]
 

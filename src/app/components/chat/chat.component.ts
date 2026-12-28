@@ -69,6 +69,7 @@ export class ChatComponent implements OnDestroy {
       this.shouldListen = false;
       this.clearInactivityTimeout();
       Speech.stop();
+      Voice.speak('Listening stopped');
     }
   }
 
