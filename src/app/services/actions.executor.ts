@@ -23,6 +23,9 @@ export class ActionExecutor {
         }},
         {name:'stopTimer',expressions:["stop|end","timer"],execute:()=>{
            Firebase.publish('TIMER',{action:'stop'});
+        }},
+        {name:'stopListening',expressions:["stop|end","listen"],execute:()=>{
+           Speech.stop();Voice.speak('Listening stopped');
         }}
     ]
 
