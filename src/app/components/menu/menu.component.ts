@@ -7,5 +7,10 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   styleUrl: './menu.component.css',
 })
 export class MenuComponent {
-  @Input() menu=false;
+  @Input() activePanel: 'home' | 'training' = 'home';
+  @Output() panelSelected = new EventEmitter<'home' | 'training'>();
+
+  selectPanel(panel: 'home' | 'training'): void {
+    this.panelSelected.emit(panel);
+  }
 }

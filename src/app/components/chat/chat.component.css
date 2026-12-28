@@ -3,6 +3,10 @@
   min-width: 0;
 }
 
+.wake-word-status {
+  margin-top: var(--space-md);
+}
+
 .voice-card {
   padding: var(--space-xl);
 }

@@ -10,6 +10,7 @@ import { OverviewComponent } from '../overview/overview.component';
 import type { AssistantAction, AssistantStateSnapshot } from '../../models/assistant.models';
 import type { ChatMessage, DashboardGoal, DashboardRoutine, DashboardTask } from '../../models/dashboard.models';
 import { TimerComponent } from '../timer/timer.component';
+import { TrainingComponent } from '../training/training.component';
 
 @Component({
   selector: 'app-home',
@@ -18,7 +19,8 @@ import { TimerComponent } from '../timer/timer.component';
     ChatComponent,
     HeaderComponent,
     TimerComponent,
-    MenuComponent
+    MenuComponent,
+    TrainingComponent,
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
@@ -26,6 +28,7 @@ import { TimerComponent } from '../timer/timer.component';
 export class HomeComponent {
 
   public menu=false;
+  activePanel: 'home' | 'training' = 'home';
 
   readonly tasks: DashboardTask[] = [
     { id: 1, title: 'Finish QUBA landing page design', category: 'Work', complete: false },
@@ -46,5 +49,9 @@ export class HomeComponent {
 
   constructor(
   ) {}
+
+  setActivePanel(panel: 'home' | 'training'): void {
+    this.activePanel = panel;
+  }
 
  }

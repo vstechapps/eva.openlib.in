@@ -19,6 +19,16 @@
                 "input": "public",
                 "output": "/"
               },
+              {
+                "glob": "tf.min.js",
+                "input": "node_modules\\@tensorflow\\tfjs\\dist",
+                "output": "/assets/tensorflow"
+              },
+              {
+                "glob": "speech-commands.min.js",
+                "input": "node_modules\\@tensorflow-models\\speech-commands\\dist",
+                "output": "/assets/tensorflow"
+              },
               "src/CNAME"
             ],
             "index": "src/index.html",

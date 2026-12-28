@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.training-panel {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+}
+
+.training-panel h1,
+.training-panel h2 {
+  margin: 0;
+}
+
+.training-content {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+}
+
+.training-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.training-export {
+  display: grid;
+  gap: var(--space-sm);
+  border-top: 1px solid var(--border-color);
+  padding-top: var(--space-md);
+}

@@ -1,0 +1,50 @@
+<section class="training-panel card" aria-labelledby="training-title" aria-live="polite">
+  <header class="card-header">
+    <div>
+      <h1 id="training-title">Model Training</h1>
+      <p class="text-small">Train “Hey EVA” or “EVA” with samples, then export the model for the app.</p>
+    </div>
+  </header>
+
+  <div class="training-content">
+    <p role="status">{{ status.message }}</p>
+    <p>Record at least {{ wakeWordService.MINIMUM_EXAMPLES }} samples in each group. Start speaking immediately after pressing the sample button.</p>
+    <p>
+      Wake phrase samples: {{ status.wakeExamples }}/{{ wakeWordService.MINIMUM_EXAMPLES }}
+      <span aria-hidden="true"> · </span>
+      Quiet samples: {{ status.noiseExamples }}/{{ wakeWordService.MINIMUM_EXAMPLES }}
+    </p>
+
+    <div class="training-actions">
+      <button class="btn btn-secondary" type="button"
+        [disabled]="!wakeWordService.canTrain || isBusy"
+        (click)="recordWakeWordSample()">
+        Record wake phrase
+      </button>
+      <button class="btn btn-secondary" type="button"
+        [disabled]="!wakeWordService.canTrain || isBusy"
+        (click)="recordBackgroundSample()">
+        Record quiet sample
+      </button>
+      <button class="btn btn-primary" type="button"
+        [disabled]="!wakeWordService.canTrain || isBusy || status.wakeExamples < wakeWordService.MINIMUM_EXAMPLES || status.noiseExamples < wakeWordService.MINIMUM_EXAMPLES"
+        (click)="trainModel()">
+        Train model
+      </button>
+    </div>
+
+    @if (wakeWordService.canExportModel) {
+      <div class="training-export">
+        <h2>Export for other devices</h2>
+        <p>Download the trained model and place its files in <code>public/assets/wake-word/</code>. The app loads its wake-word model only from this folder.</p>
+        <button class="btn btn-subtle" type="button" [disabled]="isBusy" (click)="exportModel()">
+          Export model files
+        </button>
+      </div>
+    }
+
+    @if (operationMessage) {
+      <p role="status">{{ operationMessage }}</p>
+    }
+  </div>
+</section>

@@ -1,10 +1,14 @@
 <app-header></app-header>
-<menu></menu>
+<menu [activePanel]="activePanel" (panelSelected)="setActivePanel($event)"></menu>
 
 <div class="main-content collapsed">
   <main class="dashboard-content container">
     <div class="content-stack stack-lg" id="section-content">
-      <chat></chat>
+      @if (activePanel === 'home') {
+        <chat></chat>
+      } @else {
+        <wake-word-training></wake-word-training>
+      }
     </div>
   </main>
   <timer></timer>

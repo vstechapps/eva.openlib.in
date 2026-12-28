@@ -1,14 +1,18 @@
 <div class="sidenav collapsed">
       <div class="menu">
-        <button class="link" type="button" data-page="overview">
+        <button class="link" type="button" [class.active]="activePanel === 'home'" (click)="selectPanel('home')">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 9 7-6 7 6v7a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1V9Z"></path></svg>
           <span>Home</span>
         </button>
+       <!--<button class="link" type="button" [class.active]="activePanel === 'training'" (click)="selectPanel('training')">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5A2.5 2.5 0 0 1 5.5 2H17v14H5.5A2.5 2.5 0 0 0 3 18V4.5Z"></path><path d="M3 15.5A2.5 2.5 0 0 1 5.5 13H17"></path><path d="M7 6h6M7 9h6"></path></svg>
+          <span>Training</span>
+        </button> --> 
         <button class="link" type="button" data-page="typography">
            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 13 4-4 3 3 5-6"></path><path d="M11.5 6H16v4.5"></path></svg>
       <span>Routines</span>
         </button>
-        <button class="link active is-active" type="button" data-page="navigation">
+        <button class="link" type="button" data-page="navigation">
            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><circle cx="10" cy="10" r="3"></circle><path d="m12.2 7.8 4-4"></path></svg>
       <span>Goals</span>
         </button>

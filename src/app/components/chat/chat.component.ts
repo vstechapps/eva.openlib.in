@@ -3,6 +3,7 @@ import type { AssistantAction } from '../../models/assistant.models';
 import { FirebaseEvent, FirebaseListener } from '../../services/firebase.listener';
 import { ActionExecutor } from '../../services/actions.executor';
 import { Subscription } from 'rxjs';
+import { WakeWordService, WakeWordStatus } from '../../services/wake-word.service';
 
 @Component({
   selector: 'chat',
@@ -18,21 +19,46 @@ export class ChatComponent implements OnDestroy {
   private readonly inactivityTimeoutMs = 2 * 60 * 1000;
   private inactivityTimeout?: ReturnType<typeof setTimeout>;
   private readonly eventSubscription: Subscription;
+  private readonly wakeWordStatusSubscription: Subscription;
+  private readonly wakeWordSubscription: Subscription;
   private shouldListen = false;
+  private wakeTriggered = false;
+  wakeWordStatus: WakeWordStatus = {
+    phase: 'loading',
+    message: 'Loading the wake-word model…',
+    wakeExamples: 0,
+    noiseExamples: 0,
+  };
 
-  constructor(private firebaseListener: FirebaseListener, private actionExecutor: ActionExecutor) {
+  constructor(
+    private firebaseListener: FirebaseListener,
+    private actionExecutor: ActionExecutor,
+    readonly wakeWordService: WakeWordService,
+  ) {
     this.eventSubscription = this.firebaseListener.events$.subscribe((event) => this.handleFirebaseEvent(event));
+    this.wakeWordStatusSubscription = this.wakeWordService.status$.subscribe((status) => {
+      this.wakeWordStatus = status;
+    });
+    this.wakeWordSubscription = this.wakeWordService.wakeWordDetected$.subscribe(() => {
+      this.startSpeechAfterWakeWord();
+    });
     if(Speech!=null && Speech!=undefined){
       Speech.init();
     }
     if(Voice!=null && Voice!=undefined){
       Voice.init();
     }
+    void this.wakeWordService.initialize()
+      .then(() => this.wakeWordService.resume())
+      .catch((error: unknown) => console.error('Wake-word initialization failed:', error));
   }
 
   ngOnDestroy(): void {
     this.clearInactivityTimeout();
     this.eventSubscription.unsubscribe();
+    this.wakeWordStatusSubscription.unsubscribe();
+    this.wakeWordSubscription.unsubscribe();
+    void this.wakeWordService.stop();
     if (this.shouldListen || this.isListening) {
       this.shouldListen = false;
       Speech.stop();
@@ -54,17 +80,28 @@ export class ChatComponent implements OnDestroy {
       }
       if(event.data.action === Speech.EVENT_END){
         this.isListening = false;
-        if (this.shouldListen) {
+        if (this.wakeTriggered) {
+          this.wakeTriggered = false;
+          this.shouldListen = false;
+          this.clearInactivityTimeout();
+          void this.resumeWakeWordListening();
+        } else if (this.shouldListen) {
           setTimeout(() => {
-            Speech.start();
+            if (this.shouldListen) {
+              Speech.start();
+            }
           }, 100); // Delay to allow for any pending operations
+        } else {
+          void this.resumeWakeWordListening();
         }
       }
       if(event.data.action === Speech.EVENT_ERROR){
         this.isListening = false;
         this.shouldListen = false;
+        this.wakeTriggered = false;
         this.clearInactivityTimeout();
         this.text= event.data.text;
+        void this.resumeWakeWordListening();
       }
     }
     if(event.type=="LISTENING" && event.data!=null && event.data.action==="stop"){
@@ -75,15 +112,48 @@ export class ChatComponent implements OnDestroy {
     }
   }
 
-  listenClick() {
+  async listenClick(): Promise<void> {
     if (!this.shouldListen && !this.isListening) {
       this.shouldListen = true;
+      this.wakeTriggered = false;
       this.resetInactivityTimeout();
-      Speech.start();
+      try {
+        await this.wakeWordService.pause();
+        if (this.shouldListen) {
+          Speech.start();
+        }
+      } catch (error: unknown) {
+        this.shouldListen = false;
+        this.clearInactivityTimeout();
+        console.error('Could not start speech recognition:', error);
+        await this.resumeWakeWordListening();
+      }
     }else{
       this.shouldListen = false;
       this.clearInactivityTimeout();
       Speech.stop();
+    }
+  }
+
+  private startSpeechAfterWakeWord(): void {
+    if (this.shouldListen) {
+      return;
+    }
+
+    this.shouldListen = true;
+    this.wakeTriggered = true;
+    this.resetInactivityTimeout();
+    
+    let greet = ["Hi","Hey","Hello","Yes"][Math.floor(Math.random() * 4)];
+    Voice.speak(greet);
+    Speech.start();
+  }
+
+  private async resumeWakeWordListening(): Promise<void> {
+    try {
+      await this.wakeWordService.resume();
+    } catch (error: unknown) {
+      console.error('Could not resume wake-word listening:', error);
     }
   }
 

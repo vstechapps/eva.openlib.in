@@ -1,9 +1,9 @@
 export const ACTIONS = [
   {
     name: 'startTimer',
-    expressions: ['start|begin', 'timer|countdown|stopwatch'],
+    expressions: ['start|begin', 'time|timer|countdown|stopwatch'],
     variables: [
-      { name: 'name', type: 'string', match: 'timer|countdown|stopwatch' },
+      { name: 'name', type: 'string', match: 'time|timer|countdown|stopwatch' },
       { name: 'duration', type: 'number' },
       { name: 'units', type: 'string', match: 'seconds|minutes|hours' },
     ],
@@ -13,7 +13,7 @@ export const ACTIONS = [
   },
   {
     name: 'stopTimer',
-    expressions: ['stop|end', 'timer|countdown|stopwatch'],
+    expressions: ['stop|end', 'time|timer|countdown|stopwatch'],
     execute: () => {
       Firebase.publish('TIMER', { action: 'stop' });
     },
