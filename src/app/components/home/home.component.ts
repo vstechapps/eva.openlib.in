@@ -18,7 +18,6 @@ import { TimerComponent } from '../timer/timer.component';
     ChatComponent,
     FooterComponent,
     HeaderComponent,
-    MenuComponent,
     TimerComponent
   ],
   templateUrl: './home.component.html',

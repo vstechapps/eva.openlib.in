@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-  selector: 'app-menu',
+  selector: 'menu',
   standalone: true,
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.css',

@@ -5,7 +5,7 @@ import { ActionExecutor } from '../../services/actions.executor';
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-chat',
+  selector: 'chat',
   standalone: true,
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.css',

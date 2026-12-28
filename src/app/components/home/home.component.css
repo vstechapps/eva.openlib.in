@@ -4,18 +4,6 @@
   grid-template-columns: var(--sidenav-width) minmax(0, 1fr);
 }
 
-.eva-sidebar {
-  position: sticky;
-  top: 0;
-  display: flex;
-  height: 100vh;
-  flex-direction: column;
-  gap: var(--space-xl);
-  padding: var(--space-lg);
-  border-right: 1px solid var(--border-color);
-  background: var(--bg-primary);
-}
-
 .brand {
   display: flex;
   align-items: center;
@@ -120,12 +108,13 @@
 }
 
 .voice-heading {
-  justify-content: space-between;
+  justify-content: center;
 }
 
 .voice-title {
   display: grid;
   gap: var(--space-xs);
+  text-align: center;
 }
 
 .voice-stage {
@@ -459,18 +448,6 @@
 @media (max-width: 860px) {
   .eva-page {
     display: block;
-  }
-
-  .eva-sidebar {
-    position: fixed;
-    z-index: 1001;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: min(var(--sidenav-width), 86vw);
-    height: 100vh;
-    transform: translateX(-105%);
-    transition: transform var(--duration-base) var(--ease-standard);
   }
 
   .eva-sidebar.eva-sidebar-open {

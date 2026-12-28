@@ -3,7 +3,7 @@ import type { AssistantAction } from '../../models/assistant.models';
 import type { ChatMessage } from '../../models/dashboard.models';
 
 @Component({
-  selector: 'app-conversation',
+  selector: 'conversation',
   standalone: true,
   templateUrl: './conversation.component.html',
   styleUrl: './conversation.component.css',
