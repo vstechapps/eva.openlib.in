@@ -1,68 +1,18 @@
 <div class="eva-page app-shell">
   <app-menu
-    [activeSection]="activeSection"
-    [isOpen]="mobileMenuOpen"
-    (sectionSelected)="setActiveSection($event)"
-    (closeMenu)="mobileMenuOpen = false"
   ></app-menu>
 
   <div class="main-column">
     <app-header
-      [canUseSpeechSynthesis]="canUseSpeechSynthesis"
-      [voiceRepliesEnabled]="voiceRepliesEnabled"
-      (openMenu)="mobileMenuOpen = true"
-      (voiceRepliesToggled)="toggleVoiceReplies()"
     ></app-header>
 
     <main class="dashboard-content container">
       <div class="content-stack stack-lg" id="section-content">
-        @if (activeSection === 'Home') {
-          <app-chat
+       <app-chat
           ></app-chat>
-        }
-        @if (isOverviewSection(activeSection)) {
-          <app-overview
-            [section]="activeSection"
-            [tasks]="tasks"
-            [routines]="routines"
-            [goals]="goals"
-          ></app-overview>
-        }
-        @if (activeSection === 'Conversations') {
-          <app-conversation
-            [isThinking]="isThinking"
-            [messages]="messages"
-            [pendingAction]="pendingAction"
-            (conversationCleared)="startNewChat()"
-            (actionConfirmation)="handleActionConfirmation($event)"
-          ></app-conversation>
-        }
-        @if (activeSection === 'Settings') {
-          <section class="workspace-section card stack-lg" id="settings" aria-labelledby="settings-title">
-            <header class="card-header">
-              <div>
-                <h1 class="text-title" id="settings-title">Settings</h1>
-              </div>
-            </header>
-            <div class="settings-list">
-              <div class="settings-row">
-                <strong>Appearance</strong>
-                <span class="badge">Elevate dark</span>
-              </div>
-              <div class="settings-row">
-                <strong>Language</strong>
-                <span class="badge">Browser default</span>
-              </div>
-              <div class="settings-row">
-                <strong>Voice replies</strong>
-                <span class="badge">{{ voiceRepliesEnabled ? 'On' : 'Muted' }}</span>
-              </div>
-            </div>
-          </section>
-        }
       </div>
     </main>
-
+    <timer></timer>
     <app-footer></app-footer>
   </div>
 </div>

@@ -1,0 +1,8 @@
+@if (isRunning) {
+	<div class="timer-overlay">
+		<div class="timer" [class.complete]="isComplete" role="timer" [attr.aria-label]="ariaLabel">
+			<span class="stopwatch" aria-hidden="true">⏰</span>
+			<span class="time" aria-live="polite">{{ minutes }}:{{ seconds }}</span>
+		</div>
+	</div>
+}
