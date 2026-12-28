@@ -30,12 +30,14 @@ declare global {
   const Firebase: FirebaseApi;
   const Loader: Loader;
   const Speech: SpeechApi;
+  const Voice: VoiceApi;
 
   interface Window {
     Firebase: FirebaseApi;
     Loader: Loader;
     MDX: MDX;
     Speech: SpeechApi;
+    Voice: VoiceApi;
   }
 }
 

@@ -65,6 +65,7 @@ export class TimerComponent implements OnDestroy {
     if (event.data.action === 'start') {
       const duration = event.data.duration;
       if (duration === undefined || duration === null) {
+        Voice.speak('Timer started');
         this.start();
         return;
       }
@@ -77,6 +78,7 @@ export class TimerComponent implements OnDestroy {
 
       this.start(durationSeconds);
     } else if (event.data.action === 'stop') {
+       Voice.speak('Timer stopped');
       this.stopInterval();
       this.isRunning = false;
       this.isComplete = false;

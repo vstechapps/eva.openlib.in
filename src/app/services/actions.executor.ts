@@ -19,7 +19,7 @@ export class ActionExecutor {
 
     private actions = [
         {name:'startTimer',expressions:["start|begin","timer"],execute:()=>{
-           Firebase.publish('TIMER',{action:'start'});
+           Firebase.publish('TIMER',{action:'start'});Speech.start();
         }},
         {name:'stopTimer',expressions:["stop|end","timer"],execute:()=>{
            Firebase.publish('TIMER',{action:'stop'});
