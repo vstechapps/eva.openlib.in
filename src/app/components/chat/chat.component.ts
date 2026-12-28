@@ -55,7 +55,9 @@ export class ChatComponent implements OnDestroy {
       if(event.data.action === Speech.EVENT_END){
         this.isListening = false;
         if (this.shouldListen) {
-          Speech.start();
+          setTimeout(() => {
+            Speech.start();
+          }, 100); // Delay to allow for any pending operations
         }
       }
       if(event.data.action === Speech.EVENT_ERROR){
