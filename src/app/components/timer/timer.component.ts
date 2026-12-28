@@ -82,7 +82,8 @@ export class TimerComponent implements OnDestroy {
       Voice.speak(`Timer started for ${this.formatDuration(durationSeconds)}`);
       this.start(durationSeconds);
     } else if (event.data.action === 'stop') {
-      Voice.speak('Timer stopped at ' + this.formatDuration(this.displaySeconds));
+      Voice.speak("Timer stopped " + (this.displaySeconds>0)?"at " + this.formatDuration(this.displaySeconds):"");
+      
       this.stopInterval();
       this.isRunning = false;
       this.isComplete = false;
