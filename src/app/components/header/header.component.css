@@ -13,3 +13,9 @@
   flex: none;
   fill: var(--violet-400);
 }
+
+.btn-icon{
+  position: relative;
+  top: -8px;
+  margin-left:10px;
+}

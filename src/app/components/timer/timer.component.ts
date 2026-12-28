@@ -12,6 +12,7 @@ type TimerMode = 'countdown' | 'stopwatch';
 })
 export class TimerComponent implements OnDestroy {
   readonly MAX_DURATION = 300;
+  readonly ANNOUNCEMENT_INTERVAL_SECONDS = 30;
   @Output() completed = new EventEmitter<void>();
 
   isRunning = false;
@@ -23,6 +24,8 @@ export class TimerComponent implements OnDestroy {
   private intervalId?: ReturnType<typeof setInterval>;
   private endTime = 0;
   private startTime = 0;
+  private durationSeconds = 0;
+  private nextAnnouncementSeconds = this.ANNOUNCEMENT_INTERVAL_SECONDS;
   private readonly eventSubscription: Subscription;
 
   constructor(private readonly firebaseListener: FirebaseListener) {
@@ -89,6 +92,7 @@ export class TimerComponent implements OnDestroy {
     this.stopInterval();
     this.isRunning = true;
     this.isComplete = false;
+    this.nextAnnouncementSeconds = this.ANNOUNCEMENT_INTERVAL_SECONDS;
 
     if (durationSeconds === undefined) {
       this.mode = 'stopwatch';
@@ -97,6 +101,7 @@ export class TimerComponent implements OnDestroy {
     } else {
       this.mode = 'countdown';
       this.remainingSeconds = durationSeconds;
+      this.durationSeconds = durationSeconds;
       this.endTime = Date.now() + durationSeconds * 1000;
 
       if (durationSeconds === 0) {
@@ -114,6 +119,7 @@ export class TimerComponent implements OnDestroy {
         this.MAX_DURATION,
         Math.floor((Date.now() - this.startTime) / 1000)
       );
+      this.announceElapsedMilestones(this.elapsedSeconds);
 
       if (this.elapsedSeconds >= this.MAX_DURATION) {
         this.complete();
@@ -123,10 +129,33 @@ export class TimerComponent implements OnDestroy {
 
     const remainingMilliseconds = Math.max(0, this.endTime - Date.now());
     this.remainingSeconds = Math.ceil(remainingMilliseconds / 1000);
+    this.announceElapsedMilestones(this.durationSeconds - this.remainingSeconds);
 
     if (remainingMilliseconds === 0) {
       this.complete();
     }
+  }
+
+  private announceElapsedMilestones(elapsedSeconds: number): void {
+    while (elapsedSeconds >= this.nextAnnouncementSeconds) {
+      Voice.speak(`Completed ${this.formatDuration(this.nextAnnouncementSeconds)}`);
+      this.nextAnnouncementSeconds += this.ANNOUNCEMENT_INTERVAL_SECONDS;
+    }
+  }
+
+  private formatDuration(totalSeconds: number): string {
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    const parts: string[] = [];
+
+    if (minutes > 0) {
+      parts.push(`${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`);
+    }
+    if (seconds > 0) {
+      parts.push(`${seconds} ${seconds === 1 ? 'second' : 'seconds'}`);
+    }
+
+    return parts.join(' ');
   }
 
   private complete(): void {

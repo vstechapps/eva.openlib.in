@@ -42,6 +42,9 @@ export class ActionExecutor {
 
     private parseVariables(text:string,action:any):any[]{
         let variables:any[] = [];
+        if(!action.variables || action.variables.length==0){
+            return variables;
+        }
         for(let variable of action.variables){
             if(variable.type=="string"){
                 let regex = new RegExp(variable.match,"i");

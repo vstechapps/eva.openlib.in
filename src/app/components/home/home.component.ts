@@ -16,7 +16,6 @@ import { TimerComponent } from '../timer/timer.component';
   standalone: true,
   imports: [
     ChatComponent,
-    FooterComponent,
     HeaderComponent,
     TimerComponent,
     MenuComponent

@@ -1,0 +1,30 @@
+.eva-page {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: var(--sidenav-width) minmax(0, 1fr);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--text-secondary) !important;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.brand-logo {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  fill: var(--violet-400);
+}
+
+.main-content.collapsed{
+  margin-left:0px;
+}
+
+.main-content:not(.collapsed) main{
+  display: none;
+
+}

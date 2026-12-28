@@ -2,8 +2,9 @@
   display: contents;
 }
 
-.sidenav.collapsed .side-links{
-  display: none;
+.sidenav.collapsed{
+  width: 0px;
+  padding:0px;
 }
 
 .side-links {

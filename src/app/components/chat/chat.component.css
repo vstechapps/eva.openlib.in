@@ -150,3 +150,102 @@
   margin-top: calc(-1 * var(--space-md));
   text-align: center;
 }
+
+
+
+@media (max-width: 520px) {
+
+  .voice-heading {
+    align-items: flex-start;
+  }
+
+  .voice-title .text-title {
+    font-size: 1.6rem;
+  }
+
+  .voice-stage {
+    min-height: 12rem;
+  }
+
+  .voice-wave {
+    gap: 0.14rem;
+  }
+
+  .voice-wave i {
+    width: 0.17rem;
+  }
+
+  .voice-orbit-four {
+    width: 13rem;
+  }
+
+  .voice-orbit-three {
+    width: 11rem;
+  }
+
+  .voice-orbit-two {
+    width: 9rem;
+  }
+
+  .voice-orbit-one {
+    width: 7.25rem;
+  }
+
+  .voice-button {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .voice-button svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .chat-message {
+    max-width: 100%;
+  }
+}
+
+
+
+
+@keyframes wave-idle {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes orbit-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes mic-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0.55rem rgba(154, 118, 255, 0.16), 0 0.75rem 1.75rem rgba(109, 77, 232, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 0.85rem rgba(154, 118, 255, 0.25), 0 0.9rem 2rem rgba(109, 77, 232, 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-orbit,
+  .voice-stage-listening .voice-orbit,
+  .voice-wave i,
+  .voice-stage-listening .voice-button {
+    animation: none;
+  }
+}
