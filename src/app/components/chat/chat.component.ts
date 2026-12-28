@@ -146,7 +146,9 @@ export class ChatComponent implements OnDestroy {
     
     let greet = ["Hi","Hey","Hello","Yes"][Math.floor(Math.random() * 4)];
     Voice.speak(greet);
-    Speech.start();
+    setTimeout(() => {
+      Speech.start();
+    }, 200); // Delay to allow for Speak to finish before starting speech recognition
   }
 
   private async resumeWakeWordListening(): Promise<void> {

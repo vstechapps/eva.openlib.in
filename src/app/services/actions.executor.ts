@@ -16,7 +16,9 @@ export class ActionExecutor {
     public process(text: string): void {
         const action = this.parseAction(text);
         if (action) {
-            action.execute();
+            action.execute(action);
+        }else{
+            console.error(`No action matched for input: "${text}"`);
         }
     }
 
@@ -33,34 +35,34 @@ export class ActionExecutor {
             }
             if(matched){
                 console.log(`Action matched: ${action.name}`);
-                action.variables = this.parseVariables(text,action);
+                action.params = this.parseParams(text,action);
                 return action;
             }
         }
         return null;
     }
 
-    private parseVariables(text:string,action:any):any[]{
-        let variables:any[] = [];
+    private parseParams(text:string,action:any):any{
+        let params:any = {};
         if(!action.variables || action.variables.length==0){
-            return variables;
+            return params;
         }
         for(let variable of action.variables){
             if(variable.type=="string"){
                 let regex = new RegExp(variable.match,"i");
                 let match = regex.exec(text);
                 if(match){
-                    variables.push({name:variable.name,value:match[0]});
+                    params[variable.name] = match[0];
                 }
             }
             if(variable.type=="number"){
                 let regex = new RegExp("\\d+","i");
                 let match = regex.exec(text);
                 if(match){
-                    variables.push({name:variable.name,value:parseInt(match[0])});
+                    params[variable.name] = parseInt(match[0]);
                 }
             }
         }
-        return variables;
+        return params;
     }
 }

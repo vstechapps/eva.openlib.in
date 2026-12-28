@@ -75,13 +75,14 @@ export class TimerComponent implements OnDestroy {
 
       const durationSeconds = this.parseDuration(duration);
       if (durationSeconds === null) {
+        Voice.speak('Invalid duration specified for timer.');
         console.error('Ignoring TIMER start event with an invalid duration.');
         return;
       }
-
+      Voice.speak(`Timer started for ${this.formatDuration(durationSeconds)}`);
       this.start(durationSeconds);
     } else if (event.data.action === 'stop') {
-       Voice.speak('Timer stopped');
+      Voice.speak('Timer stopped at ' + this.formatDuration(this.displaySeconds));
       this.stopInterval();
       this.isRunning = false;
       this.isComplete = false;
