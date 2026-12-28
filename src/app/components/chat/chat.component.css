@@ -2,3 +2,151 @@
   display: block;
   min-width: 0;
 }
+
+.voice-card {
+  padding: var(--space-xl);
+}
+
+.voice-heading {
+  justify-content: center;
+}
+
+.voice-title {
+  display: grid;
+  gap: var(--space-xs);
+  text-align: center;
+}
+
+.voice-stage {
+  position: relative;
+  display: grid;
+  width: min(100%, 48rem);
+  min-height: 15rem;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  gap: var(--space-md);
+  margin-inline: auto;
+}
+
+.voice-button {
+  z-index: 1;
+  width: 5.5rem;
+  height: 5.5rem;
+  flex: none;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--violet-100);
+  background: linear-gradient(145deg, var(--violet-400), var(--violet-600));
+  box-shadow: 0 0 0 0.55rem rgba(154, 118, 255, 0.16), 0 0.75rem 1.75rem rgba(109, 77, 232, 0.4);
+}
+
+.voice-button:hover {
+  background: linear-gradient(145deg, var(--violet-400), var(--violet-600));
+  box-shadow: 0 0 0 0.7rem rgba(154, 118, 255, 0.2), 0 0.9rem 2rem rgba(109, 77, 232, 0.48);
+}
+
+.voice-stage-listening .voice-button {
+  animation: mic-pulse 1.2s ease-in-out infinite;
+}
+
+.voice-button svg {
+  width: 2rem;
+  height: 2rem;
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.voice-rings {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.voice-orbit {
+  position: absolute;
+  width: 8rem;
+  aspect-ratio: 1;
+  border: 1px solid rgba(154, 118, 255, 0.38);
+  border-radius: 50%;
+  animation: none;
+}
+
+.voice-orbit-one {
+  width: 9rem;
+  box-shadow: 0 0 0 0.7rem rgba(154, 118, 255, 0.07);
+}
+
+.voice-orbit-two {
+  width: 11.5rem;
+  animation-delay: -0.8s;
+}
+
+.voice-orbit-three {
+  width: 14rem;
+  opacity: 0.7;
+  animation-delay: -1.6s;
+}
+
+.voice-orbit-four {
+  width: 16rem;
+  opacity: 0.45;
+  animation-delay: -2.4s;
+}
+
+.voice-stage-listening .voice-orbit {
+  animation-name: orbit-glow;
+  animation-duration: 3.6s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.voice-wave {
+  z-index: 1;
+  display: flex;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+}
+
+.voice-wave i {
+  width: 0.24rem;
+  height: 0.7rem;
+  border-radius: var(--radius-pill);
+  background: var(--violet-400);
+  opacity: 0.55;
+  animation: none;
+}
+
+.voice-wave i:nth-child(3n) {
+  height: 1.5rem;
+  animation-delay: -0.3s;
+}
+
+.voice-wave i:nth-child(3n + 1) {
+  height: 2.2rem;
+  animation-delay: -0.6s;
+}
+
+.voice-wave i:nth-child(4n) {
+  height: 1.1rem;
+  animation-delay: -0.9s;
+}
+
+.voice-stage-listening .voice-wave i {
+  opacity: 1;
+  animation-name: wave-idle;
+  animation-duration: 0.55s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.voice-instruction {
+  margin-top: calc(-1 * var(--space-md));
+  text-align: center;
+}

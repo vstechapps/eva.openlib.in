@@ -18,13 +18,16 @@ import { TimerComponent } from '../timer/timer.component';
     ChatComponent,
     FooterComponent,
     HeaderComponent,
-    TimerComponent
+    TimerComponent,
+    MenuComponent
   ],
   templateUrl: './home.component.html',
-  styleUrl: './home.component.css',
-  encapsulation: ViewEncapsulation.None,
+  styleUrl: './home.component.css'
 })
 export class HomeComponent {
+
+  public menu=false;
+
   readonly tasks: DashboardTask[] = [
     { id: 1, title: 'Finish QUBA landing page design', category: 'Work', complete: false },
     { id: 2, title: 'Workout — Upper Body', category: 'Health', complete: false },

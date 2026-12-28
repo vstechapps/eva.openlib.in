@@ -1,3 +1,32 @@
 :host {
   display: contents;
 }
+
+.sidenav.collapsed .side-links{
+  display: none;
+}
+
+.side-links {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+}
+
+.link svg{
+  height: 1.5rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+  display: inline;
+  margin-right: 10px;
+}
+
+
+.sidenav .side-link:hover,
+.sidenav .side-link.active {
+  background: var(--bg-soft);
+  color: var(--text-primary);
+}

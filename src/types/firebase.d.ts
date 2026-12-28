@@ -31,6 +31,7 @@ declare global {
   const Loader: Loader;
   const Speech: SpeechApi;
   const Voice: VoiceApi;
+  const Sidenav: Sidenav;
 
   interface Window {
     Firebase: FirebaseApi;
@@ -38,6 +39,7 @@ declare global {
     MDX: MDX;
     Speech: SpeechApi;
     Voice: VoiceApi;
+    Sidenav: Sidenav;
   }
 }
 

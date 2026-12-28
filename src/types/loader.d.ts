@@ -3,3 +3,7 @@ export interface Loader {
   show(): Promise<void>;
   hide(): Promise<void>;
 }
+
+export interface Sidenav {
+  toggle(): void;
+}

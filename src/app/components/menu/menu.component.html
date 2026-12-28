@@ -1,37 +1,32 @@
-@if (isOpen) {
-  <button class="sidebar-scrim" type="button" aria-label="Close navigation" (click)="closeMenu.emit()"></button>
-}
-
-<aside class="eva-sidebar sidenav side-nav" [class.eva-sidebar-open]="isOpen" aria-label="Main navigation">
-  
-  <nav class="side-links" aria-label="Workspace">
-    <a class="side-link" href="#home" [class.active]="activeSection === 'Home'" [attr.aria-current]="activeSection === 'Home' ? 'page' : null" (click)="$event.preventDefault(); sectionSelected.emit('Home')">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 9 7-6 7 6v7a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1V9Z"></path></svg>
-      <span>Home</span>
-    </a>
-    <a class="side-link" href="#tasks" [class.active]="activeSection === 'Tasks'" [attr.aria-current]="activeSection === 'Tasks' ? 'page' : null" (click)="$event.preventDefault(); sectionSelected.emit('Tasks')">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2"></rect><path d="m6.5 10 2.2 2.2 4.8-5"></path></svg>
-      <span>Tasks</span>
-    </a>
-    <a class="side-link" href="#routines" [class.active]="activeSection === 'Routines'" [attr.aria-current]="activeSection === 'Routines' ? 'page' : null" (click)="$event.preventDefault(); sectionSelected.emit('Routines')">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 13 4-4 3 3 5-6"></path><path d="M11.5 6H16v4.5"></path></svg>
+<div class="sidenav collapsed">
+      <div class="menu">
+        <button class="link" type="button" data-page="overview">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 9 7-6 7 6v7a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1V9Z"></path></svg>
+          <span>Home</span>
+        </button>
+        <button class="link" type="button" data-page="typography">
+           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 13 4-4 3 3 5-6"></path><path d="M11.5 6H16v4.5"></path></svg>
       <span>Routines</span>
-    </a>
-    <a class="side-link" href="#goals" [class.active]="activeSection === 'Goals'" [attr.aria-current]="activeSection === 'Goals' ? 'page' : null" (click)="$event.preventDefault(); sectionSelected.emit('Goals')">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><circle cx="10" cy="10" r="3"></circle><path d="m12.2 7.8 4-4"></path></svg>
+        </button>
+        <button class="link active is-active" type="button" data-page="navigation">
+           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><circle cx="10" cy="10" r="3"></circle><path d="m12.2 7.8 4-4"></path></svg>
       <span>Goals</span>
-    </a>
-    <a class="side-link" href="#profile" [class.active]="activeSection === 'Profile'" [attr.aria-current]="activeSection === 'Profile' ? 'page' : null" (click)="$event.preventDefault(); sectionSelected.emit('Profile')">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.5" r="3"></circle><path d="M4 17a6 6 0 0 1 12 0"></path></svg>
+        </button>
+        <button class="link" type="button" data-page="buttons">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.5" r="3"></circle><path d="M4 17a6 6 0 0 1 12 0"></path></svg>
       <span>Profile</span>
-    </a>
-    <a class="side-link" href="#conversations" [class.active]="activeSection === 'Conversations'" [attr.aria-current]="activeSection === 'Conversations' ? 'page' : null" (click)="$event.preventDefault(); sectionSelected.emit('Conversations')">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12A1.5 1.5 0 0 1 17.5 6v7a1.5 1.5 0 0 1-1.5 1.5H9l-4.5 3v-3.2A1.5 1.5 0 0 1 3.5 13V6A1.5 1.5 0 0 1 5 4.5Z"></path></svg>
+        </button>
+        <button class="link" type="button" data-page="cards">
+           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.5" r="3"></circle><path d="M4 17a6 6 0 0 1 12 0"></path></svg>
+      <span>Profile</span>
+        </button>
+        <button class="link" type="button" data-page="forms">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12A1.5 1.5 0 0 1 17.5 6v7a1.5 1.5 0 0 1-1.5 1.5H9l-4.5 3v-3.2A1.5 1.5 0 0 1 3.5 13V6A1.5 1.5 0 0 1 5 4.5Z"></path></svg>
       <span>Conversations</span>
-    </a>
-    <a class="side-link" href="#settings" [class.active]="activeSection === 'Settings'" [attr.aria-current]="activeSection === 'Settings' ? 'page' : null" (click)="$event.preventDefault(); sectionSelected.emit('Settings')">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.3 3.5h3.4l.5 1.7 1.4.8 1.7-.5 1.7 3-1.2 1.2v1.6l1.2 1.2-1.7 3-1.7-.5-1.4.8-.5 1.7H8.3l-.5-1.7-1.4-.8-1.7.5-1.7-3 1.2-1.2v-1.6L3 8.5l1.7-3 1.7.5 1.4-.8.5-1.7Z"></path><circle cx="10" cy="10.5" r="2.2"></circle></svg>
+        </button>
+        <button class="link" type="button" data-page="badges">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.3 3.5h3.4l.5 1.7 1.4.8 1.7-.5 1.7 3-1.2 1.2v1.6l1.2 1.2-1.7 3-1.7-.5-1.4.8-.5 1.7H8.3l-.5-1.7-1.4-.8-1.7.5-1.7-3 1.2-1.2v-1.6L3 8.5l1.7-3 1.7.5 1.4-.8.5-1.7Z"></path><circle cx="10" cy="10.5" r="2.2"></circle></svg>
       <span>Settings</span>
-    </a>
-  </nav>
-</aside>
+        </button>
+      </div>  
+</div>
