@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnDestroy, ViewEncapsulation } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
 import { firstValueFrom, Subject, Subscription, takeUntil } from 'rxjs';
 import { ChatComponent } from '../chat/chat.component';
 import { ConversationComponent } from '../conversation/conversation.component';
@@ -11,6 +11,7 @@ import type { AssistantAction, AssistantStateSnapshot } from '../../models/assis
 import type { ChatMessage, DashboardGoal, DashboardRoutine, DashboardTask } from '../../models/dashboard.models';
 import { TimerComponent } from '../timer/timer.component';
 import { TrainingComponent } from '../training/training.component';
+import { WakeLockService } from '../../services/wake-lock.service';
 
 @Component({
   selector: 'app-home',
@@ -25,10 +26,11 @@ import { TrainingComponent } from '../training/training.component';
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit, OnDestroy {
 
   public menu=false;
   activePanel: 'home' | 'training' = 'home';
+  wakeLockNotice = '';
 
   readonly tasks: DashboardTask[] = [
     { id: 1, title: 'Finish QUBA landing page design', category: 'Work', complete: false },
@@ -47,8 +49,24 @@ export class HomeComponent {
 
   private requestGeneration = 0;
 
-  constructor(
-  ) {}
+  private readonly wakeLockStatusSubscription: Subscription;
+
+  constructor(private readonly wakeLockService: WakeLockService) {
+    this.wakeLockStatusSubscription = this.wakeLockService.status$.subscribe((status) => {
+      this.wakeLockNotice = status.state === 'unsupported' || status.state === 'error'
+        ? status.message
+        : '';
+    });
+  }
+
+  ngOnInit(): void {
+    void this.wakeLockService.enable();
+  }
+
+  ngOnDestroy(): void {
+    this.wakeLockStatusSubscription.unsubscribe();
+    void this.wakeLockService.disable();
+  }
 
   setActivePanel(panel: 'home' | 'training'): void {
     this.activePanel = panel;
