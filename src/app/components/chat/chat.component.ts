@@ -3,7 +3,8 @@ import type { AssistantAction } from '../../models/assistant.models';
 import { FirebaseEvent, FirebaseListener } from '../../services/firebase.listener';
 import { ActionExecutor } from '../../services/actions.executor';
 import { Subscription } from 'rxjs';
-import { WakeWordService, WakeWordStatus } from '../../services/wake-word.service';
+import { WakeWordEngine } from '../../services/wake-word-engine';
+import type { WakeWordStatus } from '../../models/wake-word.types';
 
 @Component({
   selector: 'chat',
@@ -26,20 +27,18 @@ export class ChatComponent implements OnDestroy {
   wakeWordStatus: WakeWordStatus = {
     phase: 'loading',
     message: 'Loading the wake-word model…',
-    wakeExamples: 0,
-    noiseExamples: 0,
   };
 
   constructor(
     private firebaseListener: FirebaseListener,
     private actionExecutor: ActionExecutor,
-    readonly wakeWordService: WakeWordService,
+    readonly wakeWordEngine: WakeWordEngine,
   ) {
     this.eventSubscription = this.firebaseListener.events$.subscribe((event) => this.handleFirebaseEvent(event));
-    this.wakeWordStatusSubscription = this.wakeWordService.status$.subscribe((status) => {
+    this.wakeWordStatusSubscription = this.wakeWordEngine.status$.subscribe((status) => {
       this.wakeWordStatus = status;
     });
-    this.wakeWordSubscription = this.wakeWordService.wakeWordDetected$.subscribe(() => {
+    this.wakeWordSubscription = this.wakeWordEngine.wakeWordDetected$.subscribe(() => {
       this.startSpeechAfterWakeWord();
     });
     if(Speech!=null && Speech!=undefined){
@@ -48,8 +47,7 @@ export class ChatComponent implements OnDestroy {
     if(Voice!=null && Voice!=undefined){
       Voice.init();
     }
-    void this.wakeWordService.initialize()
-      .then(() => this.wakeWordService.resume())
+    void this.wakeWordEngine.start()
       .catch((error: unknown) => console.error('Wake-word initialization failed:', error));
   }
 
@@ -58,7 +56,7 @@ export class ChatComponent implements OnDestroy {
     this.eventSubscription.unsubscribe();
     this.wakeWordStatusSubscription.unsubscribe();
     this.wakeWordSubscription.unsubscribe();
-    void this.wakeWordService.stop();
+    void this.wakeWordEngine.stop();
     if (this.shouldListen || this.isListening) {
       this.shouldListen = false;
       Speech.stop();
@@ -118,7 +116,7 @@ export class ChatComponent implements OnDestroy {
       this.wakeTriggered = false;
       this.resetInactivityTimeout();
       try {
-        await this.wakeWordService.pause();
+        await this.wakeWordEngine.pause();
         if (this.shouldListen) {
           Speech.start();
         }
@@ -153,7 +151,7 @@ export class ChatComponent implements OnDestroy {
 
   private async resumeWakeWordListening(): Promise<void> {
     try {
-      await this.wakeWordService.resume();
+      await this.wakeWordEngine.resume();
     } catch (error: unknown) {
       console.error('Could not resume wake-word listening:', error);
     }

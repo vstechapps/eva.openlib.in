@@ -32,7 +32,7 @@
     </div>
   </div>
   <p class="text-small voice-instruction">
-    {{ isListening ? 'Listening. Tap the mic to stop.' : wakeWordStatus.phase === 'ready' ? 'Say “Hey EVA” or “EVA” to start talking.' : 'Tap the mic to speak.' }}
+    {{ isListening ? 'Listening. Tap the mic to stop.' : wakeWordStatus.phase === 'listening' ? 'Say “Hey EVA” or “EVA” to start talking.' : 'Tap the mic to speak.' }}
   </p>
 </section>
 <div class="card card-quest" style="margin-top:15px;text-align:center;">
@@ -45,8 +45,4 @@
 
 @if (wakeWordStatus.phase === 'error') {
   <p class="wake-word-status" role="alert">{{ wakeWordStatus.message }} You can still use the mic button.</p>
-}
-
-@if (wakeWordStatus.phase === 'trained') {
-  <p class="wake-word-status" role="status">Model training is complete. Export it to <code>public/assets/wake-word/</code> and reload to enable wake-word listening.</p>
 }

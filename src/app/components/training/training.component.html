@@ -1,50 +1,197 @@
 <section class="training-panel card" aria-labelledby="training-title" aria-live="polite">
   <header class="card-header">
     <div>
-      <h1 id="training-title">Model Training</h1>
-      <p class="text-small">Train “Hey EVA” or “EVA” with samples, then export the model for the app.</p>
+      <h1 id="training-title">Speech Model Training</h1>
+      <p class="text-small">Train your model with speech samples, then export the model for the app.</p>
     </div>
   </header>
 
   <div class="training-content">
-    <p role="status">{{ status.message }}</p>
-    <p>Record at least {{ wakeWordService.MINIMUM_EXAMPLES }} samples in each group. Start speaking immediately after pressing the sample button.</p>
+    @if (!captureStage) {
+      <p role="status">{{ statusMessage }}</p>
+    }
+    <fieldset class="settings-panel" [disabled]="isBusy">
+      <legend>Training settings</legend>
+      <div class="settings-grid">
+        <label>Minimum samples per label
+          <input type="number" min="1" max="1000" step="1" [(ngModel)]="settings.minimumExamples">
+        </label>
+        <label>Training epochs
+          <input type="number" min="1" max="500" step="1" [(ngModel)]="settings.epochs">
+        </label>
+        <label>Recording duration (seconds)
+          <input type="number" min="1" max="10" step="0.1" [(ngModel)]="settings.durationSec">
+        </label>
+      </div>
+      <p class="text-small">Changes apply to future recordings and training. Existing samples are retained.</p>
+      <button class="btn btn-secondary" type="button" [disabled]="!trainingService.canTrain || !validTrainingSettings" (click)="applySettings()">
+        Apply training settings
+      </button>
+    </fieldset>
+    <p>Record at least {{ trainingConfig.minimumExamples }} samples in each group. Wait for the recording indicator before speaking.</p>
     <p>
-      Wake phrase samples: {{ status.wakeExamples }}/{{ wakeWordService.MINIMUM_EXAMPLES }}
+      Actual word: {{ status.counts['wake_word'] ?? 0 }}/{{ trainingConfig.minimumExamples }}
       <span aria-hidden="true"> · </span>
-      Quiet samples: {{ status.noiseExamples }}/{{ wakeWordService.MINIMUM_EXAMPLES }}
+      Negative word: {{ status.counts['negative_word'] ?? 0 }}/{{ trainingConfig.minimumExamples }}
+      <span aria-hidden="true"> · </span>
+      Noise: {{ status.counts['_background_noise_'] ?? 0 }}/{{ trainingConfig.minimumExamples }}
     </p>
 
     <div class="training-actions">
       <button class="btn btn-secondary" type="button"
-        [disabled]="!wakeWordService.canTrain || isBusy"
-        (click)="recordWakeWordSample()">
-        Record wake phrase
+        [disabled]="!trainingService.canTrain || isBusy"
+        (click)="recordSample('wake_word')">
+        Actual Word Sample
       </button>
       <button class="btn btn-secondary" type="button"
-        [disabled]="!wakeWordService.canTrain || isBusy"
-        (click)="recordBackgroundSample()">
-        Record quiet sample
+        [disabled]="!trainingService.canTrain || isBusy"
+        (click)="recordSample('negative_word')">
+        Negative Word Sample
+      </button>
+      <button class="btn btn-secondary" type="button"
+        [disabled]="!trainingService.canTrain || isBusy"
+        (click)="recordSample('_background_noise_')">
+        Noise Sample
       </button>
       <button class="btn btn-primary" type="button"
-        [disabled]="!wakeWordService.canTrain || isBusy || status.wakeExamples < wakeWordService.MINIMUM_EXAMPLES || status.noiseExamples < wakeWordService.MINIMUM_EXAMPLES"
+        [disabled]="!trainingService.canTrain || isBusy || (status.counts['wake_word'] ?? 0) < trainingConfig.minimumExamples || (status.counts['negative_word'] ?? 0) < trainingConfig.minimumExamples || (status.counts['_background_noise_'] ?? 0) < trainingConfig.minimumExamples"
         (click)="trainModel()">
         Train model
       </button>
     </div>
 
-    @if (wakeWordService.canExportModel) {
+    @if (trainingService.canTest) {
+      <section class="training-tests" aria-labelledby="test-title">
+        <h2 id="test-title">Test trained model</h2>
+        <p>Record fresh examples for each test. Wait for the recording indicator before speaking. Test recordings stay separate from training data. Tests check overlapping audio windows for the strongest target prediction.</p>
+        <div class="settings-grid">
+          <label>Test sample goal
+            <input type="number" min="9" max="50" step="1" [(ngModel)]="testTarget" [disabled]="isBusy">
+          </label>
+          <label>Minimum match confidence (%)
+            <input type="number" min="0" max="100" step="1" [(ngModel)]="confidenceThreshold"
+              (ngModelChange)="updateThreshold($event)" [disabled]="isBusy">
+          </label>
+        </div>
+        <p class="text-small">A match requires the predicted label to equal the expected label and meet the confidence threshold. Lower thresholds allow less confident matches. You can record beyond the sample goal.</p>
+        @if (!validTestSettings) {
+          <p role="alert" class="test-mismatch">Enter a whole-number sample goal from 9 to 50 and a confidence threshold from 0% to 100%.</p>
+        }
+        <p>Standard validation requires at least {{ validation.requiredPerLabel }} fresh tests per group and
+          {{ (validation.minimumAccuracy * 100).toFixed(0) }}% matches in every group.</p>
+        <ul>
+          @for (label of trainingConfig.requiredLabels; track label) {
+            <li>{{ displayLabel(label) }} · {{ validation.counts[label] ?? 0 }} tests ·
+              {{ ((validation.accuracyByLabel[label] ?? 0) * 100).toFixed(1) }}% matches</li>
+          }
+        </ul>
+        <p role="status" [class.test-match]="validation.passed" [class.test-mismatch]="!validation.passed">
+          {{ validation.passed ? 'Validation passed' : 'Validation has not passed' }}
+        </p>
+        <div class="training-actions">
+          <button class="btn btn-secondary" type="button"
+            [disabled]="isBusy || !validTestSettings"
+            (click)="testSample('wake_word')">Actual Word Test</button>
+          <button class="btn btn-secondary" type="button"
+            [disabled]="isBusy || !validTestSettings"
+            (click)="testSample('negative_word')">Negative Word Test</button>
+          <button class="btn btn-secondary" type="button"
+            [disabled]="isBusy || !validTestSettings"
+            (click)="testSample('_background_noise_')">Noise Test</button>
+          <button class="btn btn-subtle" type="button" [disabled]="isBusy || !testResults.length"
+            (click)="clearTests()">Clear tests</button>
+        </div>
+        @if (operationMessage) {
+          <p role="status">{{ operationMessage }}</p>
+        }
+        <p role="status">Samples: {{ testResults.length }}/{{ testTarget }}
+          @if (testResults.length && validTestSettings) {
+            · Matches: {{ matchedTests }}/{{ testResults.length }}
+            ({{ (100 * matchedTests / testResults.length).toFixed(1) }}%)
+          }
+        </p>
+        @if (testResults.length) {
+          <div class="test-table-wrap">
+            <table class="test-table">
+              <caption>Recorded test samples</caption>
+              <thead>
+                <tr><th scope="col">#</th><th scope="col">Expected</th><th scope="col">Predicted</th>
+                  <th scope="col">Confidence</th><th scope="col">Expected score</th><th scope="col">Result</th></tr>
+              </thead>
+              <tbody>
+                @for (result of testResults; track $index) {
+                  <tr>
+                    <td>{{ $index + 1 }}</td>
+                    <td>{{ displayLabel(result.expectedLabel) }}</td>
+                    <td>{{ displayLabel(result.predictedLabel) }}</td>
+                    <td>{{ (result.confidence * 100).toFixed(1) }}%</td>
+                    <td>{{ (result.expectedConfidence * 100).toFixed(1) }}%</td>
+                    <td>
+                      @if (!validTestSettings) {
+                        <span>Set valid threshold</span>
+                      } @else if (isMatch(result)) {
+                        <span class="test-match">Match</span>
+                      } @else {
+                        <span class="test-mismatch">No match</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
       <div class="training-export">
-        <h2>Export for other devices</h2>
-        <p>Download the trained model and place its files in <code>public/assets/wake-word/</code>. The app loads its wake-word model only from this folder.</p>
-        <button class="btn btn-subtle" type="button" [disabled]="isBusy" (click)="exportModel()">
+        <h2>Export model</h2>
+        <p>Download the trained model and place its files in the app’s model assets folder.</p>
+        @if (!trainingService.canExportModel) {
+          <p class="test-mismatch">Validation has not passed. Exporting may result in missed words or false activations.</p>
+          <label>
+            <input type="checkbox" [(ngModel)]="allowUnvalidatedExport" [disabled]="isBusy">
+            Export anyway with the current validation results
+          </label>
+        }
+        <button class="btn btn-subtle" type="button" [disabled]="isBusy || !validTestSettings || (!trainingService.canExportModel && !allowUnvalidatedExport)" (click)="exportModel()">
           Export model files
         </button>
+        @if (exportMessage) {
+          <p role="status">{{ exportMessage }}</p>
+        }
       </div>
     }
 
-    @if (operationMessage) {
+    @if (operationMessage && !trainingService.canTest) {
       <p role="status">{{ operationMessage }}</p>
     }
   </div>
 </section>
+
+@if (captureStage) {
+  <aside class="capture-panel" [class.capture-active]="captureStage === 'recording'" aria-label="Audio capture">
+    <div class="capture-announcement" role="status" aria-live="assertive" aria-atomic="true">
+      <strong>{{ captureLabel }} {{ captureMode }}</strong>
+      @switch (captureStage) {
+        @case ('permission') { <span>Allow microphone access to continue.</span> }
+        @case ('countdown') {
+          <span class="capture-countdown">{{ countdown }}</span>
+          <span>Microphone ready. Capture starts after the countdown.</span>
+        }
+        @case ('starting') { <span>Starting microphone…</span> }
+        @case ('recording') {
+          <span class="capture-prompt">{{ captureInstruction }}</span>
+        }
+        @case ('processing') { <span>Processing audio…</span> }
+      }
+    </div>
+    @if (captureStage === 'permission' || captureStage === 'countdown') {
+      <button class="btn btn-subtle" type="button" (click)="cancelCapture()">Cancel</button>
+    }
+    @if (captureStage === 'recording') {
+      <div class="capture-progress" aria-hidden="true">
+        <div [style.animation-duration.s]="windowSeconds"></div>
+      </div>
+      <small>Audio window is approximately {{ windowSeconds.toFixed(1) }} seconds.</small>
+    }
+  </aside>
+}

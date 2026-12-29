@@ -1,9 +1,10 @@
 {
   "tfjsSpeechCommandsVersion": "0.5.4",
   "modelName": "eva-wake-word",
-  "timeStamp": "2026-12-28T15:48:36.927Z",
+  "timeStamp": "2026-12-29T16:22:55.331Z",
   "wordLabels": [
     "_background_noise_",
+    "negative_word",
     "wake_word"
   ]
 }

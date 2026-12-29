@@ -6,7 +6,7 @@
     "start": "ng serve",
     "build": "ng build && node scripts/move-files.js",
     "deploy": "node scripts/deploy-test.js",
-    "test": "node --test scripts/tests/wav-encoder.test.cjs scripts/tests/command-matcher.test.cjs scripts/tests/action-executor.test.cjs",
+    "test": "node --test scripts/tests/wav-encoder.test.cjs scripts/tests/command-matcher.test.cjs scripts/tests/action-executor.test.cjs scripts/tests/speech-services.test.cjs",
     "watch": "ng build --watch --configuration development"
   },
   "dependencies": {
@@ -15,6 +15,7 @@
     "@angular/core": "^20.3.0",
     "@angular/forms": "^20.3.0",
     "@angular/platform-browser": "^20.3.0",
+    "@angular/router": "^20.3.36",
     "@tensorflow-models/speech-commands": "^0.5.4",
     "@tensorflow/tfjs": "^4.22.0",
     "rxjs": "~7.8.2",

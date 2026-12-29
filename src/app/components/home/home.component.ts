@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 import { firstValueFrom, Subject, Subscription, takeUntil } from 'rxjs';
-import { ChatComponent } from '../chat/chat.component';
 import { ConversationComponent } from '../conversation/conversation.component';
 import { FooterComponent } from '../footer/footer.component';
 import { HeaderComponent } from '../header/header.component';
@@ -10,18 +10,16 @@ import { OverviewComponent } from '../overview/overview.component';
 import type { AssistantAction, AssistantStateSnapshot } from '../../models/assistant.models';
 import type { ChatMessage, DashboardGoal, DashboardRoutine, DashboardTask } from '../../models/dashboard.models';
 import { TimerComponent } from '../timer/timer.component';
-import { TrainingComponent } from '../training/training.component';
 import { WakeLockService } from '../../services/wake-lock.service';
 
 @Component({
   selector: 'app-home',
   standalone: true,
   imports: [
-    ChatComponent,
+    RouterOutlet,
     HeaderComponent,
     TimerComponent,
     MenuComponent,
-    TrainingComponent,
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
@@ -29,7 +27,6 @@ import { WakeLockService } from '../../services/wake-lock.service';
 export class HomeComponent implements OnInit, OnDestroy {
 
   public menu=false;
-  activePanel: 'home' | 'training' = 'home';
   wakeLockNotice = '';
 
   readonly tasks: DashboardTask[] = [
@@ -66,10 +63,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.wakeLockStatusSubscription.unsubscribe();
     void this.wakeLockService.disable();
-  }
-
-  setActivePanel(panel: 'home' | 'training'): void {
-    this.activePanel = panel;
   }
 
  }

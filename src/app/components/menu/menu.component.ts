@@ -1,16 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'menu',
   standalone: true,
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.css',
 })
-export class MenuComponent {
-  @Input() activePanel: 'home' | 'training' = 'home';
-  @Output() panelSelected = new EventEmitter<'home' | 'training'>();
-
-  selectPanel(panel: 'home' | 'training'): void {
-    this.panelSelected.emit(panel);
-  }
-}
+export class MenuComponent {}
