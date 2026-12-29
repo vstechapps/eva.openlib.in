@@ -7,4 +7,8 @@ import { HomeComponent } from './components/home/home.component';
   imports: [HomeComponent],
   templateUrl: './app.component.html',
 })
-export class AppComponent {}
+export class AppComponent {
+  constructor(){
+    Firebase.init();
+  }
+}

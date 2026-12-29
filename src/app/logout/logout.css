@@ -1,0 +1,6 @@
+.logout-card {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  padding: 1.5rem;
+}

@@ -29,7 +29,8 @@
                 "input": "node_modules\\@tensorflow-models\\speech-commands\\dist",
                 "output": "/assets/tensorflow"
               },
-              "src/CNAME"
+              "src/CNAME",
+              "src/firebase.config.json"
             ],
             "index": "src/index.html",
             "browser": "src/main.ts",

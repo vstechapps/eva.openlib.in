@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { firstValueFrom, Subject, Subscription, takeUntil } from 'rxjs';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, firstValueFrom, Subject, Subscription, takeUntil } from 'rxjs';
 import { ConversationComponent } from '../conversation/conversation.component';
 import { FooterComponent } from '../footer/footer.component';
 import { HeaderComponent } from '../header/header.component';
@@ -47,8 +47,14 @@ export class HomeComponent implements OnInit, OnDestroy {
   private requestGeneration = 0;
 
   private readonly wakeLockStatusSubscription: Subscription;
+  private readonly navigationSubscription: Subscription;
 
-  constructor(private readonly mobileWakeLockService: MobileWakeLockService) {
+  constructor(private readonly mobileWakeLockService: MobileWakeLockService, private router:Router) {
+    this.navigationSubscription = this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+    ).subscribe(() => {
+      Sidenav.toggle();
+    });
     this.wakeLockStatusSubscription = this.mobileWakeLockService.status$.subscribe((status) => {
       this.wakeLockNotice = status.state === 'unsupported' || status.state === 'error'
         ? status.message
@@ -61,6 +67,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.navigationSubscription.unsubscribe();
     this.wakeLockStatusSubscription.unsubscribe();
     void this.mobileWakeLockService.disable();
   }

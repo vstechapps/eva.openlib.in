@@ -1,0 +1,20 @@
+.login-card {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  padding: 1.5rem;
+}
+
+.google-login {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.login-card svg {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  flex: none;
+}

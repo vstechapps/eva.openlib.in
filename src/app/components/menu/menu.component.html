@@ -1,36 +1,43 @@
 <div class="sidenav collapsed">
-      <div class="menu">
-        <button class="link" type="button" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 9 7-6 7 6v7a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1V9Z"></path></svg>
-          <span>Home</span>
-        </button>
-        <button class="link" type="button" routerLink="/training" routerLinkActive="active" ariaCurrentWhenActive="page">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5A2.5 2.5 0 0 1 5.5 2H17v14H5.5A2.5 2.5 0 0 0 3 18V4.5Z"></path><path d="M3 15.5A2.5 2.5 0 0 1 5.5 13H17"></path><path d="M7 6h6M7 9h6"></path></svg>
-          <span>Training</span>
-        </button>
-        <button class="link" type="button" data-page="typography">
-           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 13 4-4 3 3 5-6"></path><path d="M11.5 6H16v4.5"></path></svg>
-      <span>Routines</span>
-        </button>
-        <button class="link" type="button" data-page="navigation">
-           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><circle cx="10" cy="10" r="3"></circle><path d="m12.2 7.8 4-4"></path></svg>
+  <div class="menu">
+    <button class="link" type="button" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 9 7-6 7 6v7a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1V9Z"></path></svg>
+      <span>Home</span>
+    </button>
+    <button class="link" type="button" routerLink="/training" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5A2.5 2.5 0 0 1 5.5 2H17v14H5.5A2.5 2.5 0 0 0 3 18V4.5Z"></path><path d="M3 15.5A2.5 2.5 0 0 1 5.5 13H17"></path><path d="M7 6h6M7 9h6"></path></svg>
+      <span>Training</span>
+    </button>
+    @if(user){
+    <button class="link" type="button" data-page="plans">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4.5" width="14" height="13" rx="2"></rect><path d="M6.5 2.5v4M13.5 2.5v4M3 8.5h14"></path></svg>
+      <span>Plans</span>
+    </button>
+    <button class="link" type="button" data-page="goals">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><circle cx="10" cy="10" r="3"></circle><path d="m12.2 7.8 3.8-4"></path></svg>
       <span>Goals</span>
-        </button>
-        <button class="link" type="button" data-page="buttons">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.5" r="3"></circle><path d="M4 17a6 6 0 0 1 12 0"></path></svg>
+    </button>
+    <button class="link" type="button" data-page="todos">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 5 1.5 1.5L7 4M9 5.5h8M3 11l1.5 1.5L7 10M9 11.5h8M9 17h8"></path></svg>
+      <span>ToDos</span>
+    </button>
+    <button class="link" type="button" data-page="profile">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.5" r="3"></circle><path d="M4 17a6 6 0 0 1 12 0"></path></svg>
       <span>Profile</span>
-        </button>
-        <button class="link" type="button" data-page="cards">
-           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.5" r="3"></circle><path d="M4 17a6 6 0 0 1 12 0"></path></svg>
-      <span>Profile</span>
-        </button>
-        <button class="link" type="button" data-page="forms">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12A1.5 1.5 0 0 1 17.5 6v7a1.5 1.5 0 0 1-1.5 1.5H9l-4.5 3v-3.2A1.5 1.5 0 0 1 3.5 13V6A1.5 1.5 0 0 1 5 4.5Z"></path></svg>
-      <span>Conversations</span>
-        </button>
-        <button class="link" type="button" data-page="badges">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.3 3.5h3.4l.5 1.7 1.4.8 1.7-.5 1.7 3-1.2 1.2v1.6l1.2 1.2-1.7 3-1.7-.5-1.4.8-.5 1.7H8.3l-.5-1.7-1.4-.8-1.7.5-1.7-3 1.2-1.2v-1.6L3 8.5l1.7-3 1.7.5 1.4-.8.5-1.7Z"></path><circle cx="10" cy="10.5" r="2.2"></circle></svg>
+    </button>
+    <button class="link" type="button" data-page="settings">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.3 3.5h3.4l.5 1.7 1.4.8 1.7-.5 1.7 3-1.2 1.2v1.6l1.2 1.2-1.7 3-1.7-.5-1.4.8-.5 1.7H8.3l-.5-1.7-1.4-.8-1.7.5-1.7-3 1.2-1.2V8.5L3 7.3l1.7-3 1.7.5 1.4-.8.5-1.7Z"></path><circle cx="10" cy="10.5" r="2.2"></circle></svg>
       <span>Settings</span>
-        </button>
-      </div>  
+    </button>
+    <button class="link" type="button" routerLink="/logout" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M8 10h9m-4-4 4 4-4 4"></path></svg>
+      <span>Logout</span>
+    </button>
+  } @else{
+    <button class="link" type="button" routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4M3 10h9m-4-4 4 4-4 4"></path></svg>
+      <span>Login</span>
+    </button>
+  }
+  </div>
 </div>
