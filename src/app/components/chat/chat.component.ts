@@ -17,9 +17,10 @@ export class ChatComponent implements OnDestroy {
   text = '';
   isListening:boolean = false;
 
-  readonly waveformBars = Array.from({ length: 13 }, (_, index) => index);
+  readonly waveformBars = Array.from({ length: 10 }, (_, index) => index);
   private readonly eventSubscription: Subscription;
   private readonly wakeWordStatusSubscription: Subscription;
+  private readonly wakeWordDetected: Subscription;
   wakeWordStatus: WakeWordStatus = {
     phase: 'loading',
     message: 'Loading the wake-word model…',
@@ -36,6 +37,9 @@ export class ChatComponent implements OnDestroy {
     this.wakeWordStatusSubscription = this.wakeWordEngine.status$.subscribe((status) => {
       this.wakeWordStatus = status;
     });
+    this.wakeWordDetected = this.wakeWordEngine.wakeWordDetected$.subscribe(()=>{
+      this.isListening=true;
+    })
   }
 
   ngOnDestroy(): void {
@@ -46,9 +50,6 @@ export class ChatComponent implements OnDestroy {
 
   private handleFirebaseEvent(event: FirebaseEvent): void {
     if (event.type === Speech.SPEECH_EVENT && event.data!=null) {
-      if(event.data.action === Speech.EVENT_START){
-        this.isListening = true;
-      }
       if(event.data.action === Speech.EVENT_INPUT){
         this.text = event.data.text;
         console.log('Speech input received:', this.text);

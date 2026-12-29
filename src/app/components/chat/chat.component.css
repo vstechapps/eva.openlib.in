@@ -125,7 +125,7 @@
   background: var(--violet-400);
   opacity: 0.55;
   animation: none;
-  margin: 0px 3px;
+  margin: 0px 2px;
 }
 
 .voice-wave i:nth-child(3n) {

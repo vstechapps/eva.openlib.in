@@ -16,9 +16,9 @@ enum EvaEngineState {
 
 /** State Transitions
  * 
- * IDLE -> Engine.speak() -> SPEAKING
+ * IDLE -> Voice.start() -> SPEAKING
  * SPEAKING -> Voice.end() -> IDLE
- * IDLE -> Engine.listen() -> LISTENING
+ * IDLE -> Speech.start() -> LISTENING
  * LISTENING -> Speech.end() -> IDLE
  * 
  */
@@ -46,9 +46,10 @@ export class EvaEngine {
     }
 
     private wakeWordDetected(){
+        this.wakeWordEngine.pause();
         let greet = ["Hi","Hey","Hello","Yes"][Math.floor(Math.random() * 4)];
-        this.speak(greet);
-        this.listen();
+        setTimeout(()=>this.speak(greet), 100);
+        setTimeout(()=>this.listen(), 200);
     }
 
     private handleFirebaseEvent(event:FirebaseEvent){
