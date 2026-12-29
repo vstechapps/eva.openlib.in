@@ -1,8 +1,4 @@
-import { Loader } from "./loader";
-import { MDX } from "./mdx";
-import type { SpeechApi } from "./speech";
-
-interface FirebaseApi {
+export interface FirebaseApi {
   init(): Promise<void>;
   read(
     collectionName: string,
@@ -25,22 +21,3 @@ interface FirebaseApi {
   log(eventName: string, params?: Record<string, unknown>): void;
   publish(event: string, data?: Record<string, unknown>): void;
 }
-
-declare global {
-  const Firebase: FirebaseApi;
-  const Loader: Loader;
-  const Speech: SpeechApi;
-  const Voice: VoiceApi;
-  const Sidenav: Sidenav;
-
-  interface Window {
-    Firebase: FirebaseApi;
-    Loader: Loader;
-    MDX: MDX;
-    Speech: SpeechApi;
-    Voice: VoiceApi;
-    Sidenav: Sidenav;
-  }
-}
-
-export {};

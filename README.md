@@ -1,36 +1,74 @@
 # EVA — Everyday Voice Assistant
 
-EVA is a responsive, voice-first Angular assistant for GitHub Pages. There is no chat text-entry field: microphone recordings are transcribed through the voice API and shown in the conversation. Browser speech synthesis can optionally read replies aloud.
+EVA is a voice-first Angular application with a microphone interface, wake-word detection, spoken responses and a speech-model training workspace. It is built as a static site and can be hosted on GitHub Pages.
 
-## Development
+## Technical overview
 
-```bash
+- **Angular 20 and TypeScript** provide standalone components, dependency injection and routing.
+- **RxJS** carries service status and application events to components.
+- **TensorFlow.js Speech Commands** runs wake-word inference and transfer learning in the browser.
+- **Web Audio and microphone APIs** capture audio for training and testing. Browser speech and voice scripts provide speech activity and spoken output.
+- **Elevate** supplies shared styles and layout utilities. Component styles handle application-specific layout.
+
+## Architecture
+
+~~~text
+Home / Chat
+  ├─ WakeWordEngine → TFSpeechRecognitionService → packaged model
+  ├─ Speech activity → action matching and execution
+  └─ MobileWakeLockService → screen wake lock
+
+Training route
+  └─ TFSpeechTrainingService → TensorFlow transfer model
+       └─ TFSpeechCaptureService → microphone / Web Audio
+~~~
+
+The chat starts the wake-word engine and pauses it while speech activity uses the microphone. The engine loads the packaged model, applies its own confidence threshold and emits a detection event. The training workspace maintains its own samples and test results independently of the engine.
+
+## Project layout
+
+| Location | Purpose |
+| --- | --- |
+| [src/app/components](./src/app/components) | Standalone UI components, including chat, navigation, timer and training |
+| [src/app/app.routes.ts](./src/app/app.routes.ts) | Home and `/training` routes |
+| [src/app/services](./src/app/services) | Wake-word lifecycle, screen wake lock, actions and event handling |
+| [src/app/services/tensorflow](./src/app/services/tensorflow) | Speech capture, training and recognition services |
+| [src/app/types/tensorflow](./src/app/types/tensorflow) | TensorFlow service interfaces and result types |
+| [public/assets/wake-word](./public/assets/wake-word) | Model JSON, weights and metadata loaded by the engine |
+| [documentation](./documentation) | Service interfaces, lifecycle details and usage examples |
+| [scripts/tests](./scripts/tests) | Node-based tests |
+
+## Local setup
+
+Install a Node.js version supported by Angular 20, then run
+
+~~~bash
 npm install
 npm start
+~~~
+
+Open `http://localhost:4200/` for the assistant or `http://localhost:4200/training` for model training. Microphone access requires localhost or HTTPS and browser permission. Screen wake lock availability depends on the browser and visibility of the page.
+
+## Training and deployment of a speech model
+
+1. Open **Training** and record samples for Actual Word, Negative Word and Noise.
+2. Train the model, then record fresh tests for each group. Wait for the recording indicator before speaking.
+3. Review predictions and match confidence. The UI threshold controls test results. The engine uses its own threshold at runtime.
+4. Export the model files after validation passes or explicitly acknowledge the warning to export with the current results.
+5. Place the exported files in `public/assets/wake-word/`. Name the model JSON `model.json` and the metadata `metadata.json`. Keep the weight filename referenced by the model JSON unchanged.
+
+See [Speech training](./documentation/speech-training-service.md), [Speech recognition](./documentation/speech-recognition-service.md) and [Wake-word engine](./documentation/wake-word-engine.md) for interfaces and examples.
+
+## Build and test
+
+~~~bash
 npm test
-```
+node --test scripts/tests/speech-services.test.cjs
+npm run build
+~~~
 
-Voice input requires HTTPS (or localhost), microphone permission, and browser support for AudioWorklet. EVA captures mono 24-bit PCM WAV and sends it to the configured server endpoint after you stop recording.
+The speech-service tests can run independently. The full test command also includes legacy tests that currently reference missing service files, so those tests may fail until their references are updated.
 
-## Angular components
+The build creates the production bundle and prepares `docs/` for GitHub Pages. The preparation step replaces the existing `docs/` directory with the generated site and creates the SPA fallback page. The custom domain is configured in [src/CNAME](./src/CNAME).
 
-The home screen is composed from standalone components with separate templates and styles: [Home](./src/app/components/home/home.component.ts) coordinates the page, while [Menu](./src/app/components/menu/menu.component.ts), [Header](./src/app/components/header/header.component.ts), [Chat](./src/app/components/chat/chat.component.ts), [Overview](./src/app/components/overview/overview.component.ts), and [Footer](./src/app/components/footer/footer.component.ts) each own their UI. The navigation's landing item is named **Home**.
-
-## GitHub Pages
-
-The site uses the custom domain `eva.openlib.in`, configured in [src/CNAME](./src/CNAME). Run `npm run build` to create the production build and prepare the root `docs/` folder for GitHub Pages. The build copies the CNAME file and adds an SPA fallback page. In the repository's Pages settings, select **Deploy from a branch**, the `main` branch, and `/docs`. Commit and push the generated `docs/` output to publish it.
-
-`npm run deploy` builds the site, stages all repository changes, commits them, and pushes `main` to `origin`. Use `npm run build` for local validation.
-
-## Assistant backend
-
-The Angular services are client-side only; GitHub Pages does not provide the required API. Deploy a secured backend on the same origin or proxy these endpoints:
-
-- `POST /api/voice/transcribe` accepts multipart WAV audio and returns `{ "text": "...", "confidence": 0.0 }`.
-- `POST /api/assistant/resolve-action` accepts the utterance, recent conversation, and versioned action allowlist, then returns a structured action resolution.
-
-The app captures audio in [AudioRecorderService](./src/app/services/audio-recorder.service.ts), transcribes it with [SpeechToTextService](./src/app/services/speech-to-text.service.ts), checks deterministic commands with [CommandMatcherService](./src/app/services/command-matcher.service.ts), and sends other requests to [LlmActionService](./src/app/services/llm-action.service.ts). [ActionExecutorService](./src/app/services/action-executor.service.ts) validates actions against its local allowlist; [AssistantStateService](./src/app/services/assistant-state.service.ts) owns conversation and execution state. Provider credentials must remain on the server—never add them to Angular code or browser-delivered environment files.
-
-## Styling
-
-EVA follows the [Elevate Theme full reference](https://elevate.openlib.in/?page=full-reference): [src/index.html](./src/index.html) loads the official stylesheet, and the interface uses its `.side-nav`, `.nav`, `.card`, `.btn`, `.badge`, `.text-*`, and layout utility classes. The remaining component styles only define EVA's responsive layout and use Elevate theme variables.
+For GitHub Pages, select the repository branch and `/docs` folder in Pages settings, then commit and push the generated output. The `npm run deploy` script builds, stages all repository changes, commits and pushes to `origin/main`; review the working tree before using it.
