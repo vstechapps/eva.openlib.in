@@ -7,13 +7,21 @@
   padding:0px;
 }
 
-.side-links {
-  display: grid;
-  align-content: start;
-  gap: var(--space-xs);
+.sidenav .menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
 }
 
-.link svg{
+.sidenav .link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.sidenav .link svg {
+  width: 1.5rem;
   height: 1.5rem;
   flex: none;
   fill: none;
@@ -21,13 +29,16 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.7;
-  display: inline;
-  margin-right: 10px;
+  display: block;
+  margin: 0;
 }
 
+.sidenav .link span {
+  line-height: 1.25;
+}
 
-.sidenav .side-link:hover,
-.sidenav .side-link.active {
+.sidenav .link:hover,
+.sidenav .link.active {
   background: var(--bg-soft);
   color: var(--text-primary);
 }

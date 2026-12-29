@@ -23,7 +23,7 @@ export class ChatComponent implements OnDestroy {
   private readonly wakeWordDetected: Subscription;
   wakeWordStatus: WakeWordStatus = {
     phase: 'loading',
-    message: 'Loading the wake-word model…',
+    message: 'Loading EVA Engine',
   };
 
   constructor(
@@ -35,7 +35,9 @@ export class ChatComponent implements OnDestroy {
     this.evaEngine.start();
     this.eventSubscription = this.firebaseListener.events$.subscribe((event) => this.handleFirebaseEvent(event));
     this.wakeWordStatusSubscription = this.wakeWordEngine.status$.subscribe((status) => {
-      this.wakeWordStatus = status;
+      if(status.phase=="listening"){
+        this.wakeWordStatus = status;
+      }
     });
     this.wakeWordDetected = this.wakeWordEngine.wakeWordDetected$.subscribe(()=>{
       this.isListening=true;

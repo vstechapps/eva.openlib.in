@@ -13,7 +13,7 @@ export class WakeWordEngine implements WakeWordEngineApi {
   readonly wakeWordDetected$ = this.detectedSubject.asObservable();
 
   private readonly wakeLabel = 'wake_word';
-  private readonly wakeThreshold = 0.75;
+  private readonly wakeThreshold = 0.85;
   private initialization?: Promise<void>;
   private lifecycle: Promise<void> = Promise.resolve();
   private generation = 0;
