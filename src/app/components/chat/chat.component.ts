@@ -6,6 +6,8 @@ import { Subscription } from 'rxjs';
 import { WakeWordEngine } from '../../services/wake-word-engine';
 import type { WakeWordStatus } from '../../models/wake-word.types';
 import { EvaEngine } from '../../services/eva.engine';
+import { UserService } from '../../services/user.service';
+import { User } from '../../models/app.models';
 
 @Component({
   selector: 'chat',
@@ -16,6 +18,7 @@ import { EvaEngine } from '../../services/eva.engine';
 export class ChatComponent implements OnDestroy {
   text = '';
   isListening:boolean = false;
+  public user?:User;
 
   readonly waveformBars = Array.from({ length: 10 }, (_, index) => index);
   private readonly eventSubscription: Subscription;
@@ -30,7 +33,8 @@ export class ChatComponent implements OnDestroy {
     private firebaseListener: FirebaseListener,
     private actionExecutor: ActionExecutor,
     readonly wakeWordEngine: WakeWordEngine,
-    readonly evaEngine: EvaEngine
+    readonly evaEngine: EvaEngine,
+    private userService:UserService
   ) {
     this.evaEngine.start();
     this.eventSubscription = this.firebaseListener.events$.subscribe((event) => this.handleFirebaseEvent(event));
@@ -41,7 +45,8 @@ export class ChatComponent implements OnDestroy {
     });
     this.wakeWordDetected = this.wakeWordEngine.wakeWordDetected$.subscribe(()=>{
       this.isListening=true;
-    })
+    });
+    this.userService.user$.subscribe(()=>this.user=this.userService.user);
   }
 
   ngOnDestroy(): void {
