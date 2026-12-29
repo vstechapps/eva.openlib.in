@@ -401,6 +401,29 @@ test('engine stops capture before emitting a thresholded detection and can resum
   assert.equal(recognition.isRecognizing, false);
 });
 
+test('engine loads the mobile model folder for mobile user agents', async t => {
+  const previousDocument = global.document;
+  const previousNavigator = Object.getOwnPropertyDescriptor(global, 'navigator');
+  global.document = { baseURI: 'https://example.test/app/' };
+  Object.defineProperty(global, 'navigator', { configurable: true, value: {
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)',
+    maxTouchPoints: 1,
+  } });
+  t.after(() => {
+    global.document = previousDocument;
+    if (previousNavigator) Object.defineProperty(global, 'navigator', previousNavigator);
+    else delete global.navigator;
+  });
+  let loadedConfig;
+  const recognition = {
+    loadModel: async config => { loadedConfig = config; },
+    warmUp: async () => {},
+  };
+  await new Engine(recognition).initialize();
+  assert.equal(loadedConfig.modelUrl, 'https://example.test/app/assets/wake-word/mobile/model.json');
+  assert.equal(loadedConfig.metadataUrl, 'https://example.test/app/assets/wake-word/mobile/metadata.json');
+});
+
 test('stopping during model loading prevents a late microphone start', async t => {
   const { model, calls } = fakeRecognizer();
   let finishLoading;

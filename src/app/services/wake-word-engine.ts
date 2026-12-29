@@ -23,8 +23,12 @@ export class WakeWordEngine implements WakeWordEngineApi {
 
   initialize(): Promise<void> {
     if (!this.initialization) {
-      this.setStatus('loading', 'Loading the wake-word model…');
-      const assetUrl = (file: string) => new URL(`assets/wake-word/${file}`, document.baseURI).toString();
+      const modelDirectory = this.modelDirectory();
+      this.setStatus('loading', `Loading the ${modelDirectory === 'mobile' ? 'mobile' : 'desktop'} wake-word model…`);
+      const assetUrl = (file: string) => new URL(
+        `assets/wake-word/${modelDirectory ? `${modelDirectory}/` : ''}${file}`,
+        document.baseURI,
+      ).toString();
       this.initialization = this.recognition.loadModel({
         modelUrl: assetUrl('model.json'),
         metadataUrl: assetUrl('metadata.json'),
@@ -101,6 +105,13 @@ export class WakeWordEngine implements WakeWordEngineApi {
     const next = this.lifecycle.then(operation);
     this.lifecycle = next.catch(() => {});
     return next;
+  }
+
+  private modelDirectory(): 'mobile' | '' {
+    const userAgent = navigator.userAgent;
+    const isIPadOS = /Macintosh/.test(userAgent) && navigator.maxTouchPoints > 1;
+    const isMobile = /Android|iPhone|iPad|iPod|IEMobile|Windows Phone|Opera Mini/i.test(userAgent) || isIPadOS;
+    return isMobile ? 'mobile' : '';
   }
 
   private setStatus(phase: WakeWordPhase, message: string): void {

@@ -30,7 +30,8 @@ interface WakeWordEngineApi {
 
 ## Lifecycle and defaults
 
-- `initialize` loads and warms `assets/wake-word/model.json` with `metadata.json` relative to the app base URL.
+- `initialize` selects a model folder from the browser device user agent, then loads and warms the model. Phones, Android devices and iPads use `assets/wake-word/mobile/`. Desktop devices use `assets/wake-word/`.
+- The mobile folder must contain `model.json`, `metadata.json` and the weight shard named by the model JSON. Keep the exported shard filename unchanged. A starter note is in `public/assets/wake-word/mobile/README.md`.
 - `start` and `resume` initialize as needed and start continuous recognition. Duplicate starts are ignored.
 - The engine triggers on a `wake_word` score of at least 0.9. The streaming probability threshold is 0.75 and suppression is 2000 ms.
 - On detection the engine stops TensorFlow capture before emitting `wakeWordDetected$`. The caller starts speech activity and calls `resume` when that activity ends.
