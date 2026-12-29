@@ -1,5 +1,5 @@
 import type { Observable } from 'rxjs';
-import type { SpeechCaptureHooks } from '../services/tf-speech-capture.service';
+import type { SpeechCaptureHooks } from '../../services/tensorflow/tf-speech-capture.service';
 
 export interface SpeechTrainingConfig {
   modelName: string;

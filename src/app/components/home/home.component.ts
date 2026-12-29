@@ -10,7 +10,7 @@ import { OverviewComponent } from '../overview/overview.component';
 import type { AssistantAction, AssistantStateSnapshot } from '../../models/assistant.models';
 import type { ChatMessage, DashboardGoal, DashboardRoutine, DashboardTask } from '../../models/dashboard.models';
 import { TimerComponent } from '../timer/timer.component';
-import { WakeLockService } from '../../services/wake-lock.service';
+import { MobileWakeLockService } from '../../services/mobile-wake-lock.service';
 
 @Component({
   selector: 'app-home',
@@ -48,8 +48,8 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   private readonly wakeLockStatusSubscription: Subscription;
 
-  constructor(private readonly wakeLockService: WakeLockService) {
-    this.wakeLockStatusSubscription = this.wakeLockService.status$.subscribe((status) => {
+  constructor(private readonly mobileWakeLockService: MobileWakeLockService) {
+    this.wakeLockStatusSubscription = this.mobileWakeLockService.status$.subscribe((status) => {
       this.wakeLockNotice = status.state === 'unsupported' || status.state === 'error'
         ? status.message
         : '';
@@ -57,12 +57,12 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    void this.wakeLockService.enable();
+    void this.mobileWakeLockService.enable();
   }
 
   ngOnDestroy(): void {
     this.wakeLockStatusSubscription.unsubscribe();
-    void this.wakeLockService.disable();
+    void this.mobileWakeLockService.disable();
   }
 
  }

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import type { SpeechCommandRecognizer, SpectrogramData, TransferSpeechCommandRecognizer } from '@tensorflow-models/speech-commands';
 import { BehaviorSubject } from 'rxjs';
-import type { SpeechModelExportOptions, SpeechTestResult, SpeechTrainingConfig, SpeechTrainingService, SpeechTrainingSettings, SpeechTrainingStatus, SpeechValidation } from '../models/tf-speech-training.types';
+import type { SpeechModelExportOptions, SpeechTestResult, SpeechTrainingConfig, SpeechTrainingService, SpeechTrainingSettings, SpeechTrainingStatus, SpeechValidation } from '../../types/tensorflow/tf-speech-training.types';
 import { SpeechCaptureHooks, TFSpeechCaptureService } from './tf-speech-capture.service';
 
 @Injectable({ providedIn: 'root' })

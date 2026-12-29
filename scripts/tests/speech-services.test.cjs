@@ -5,7 +5,7 @@ const path = require('node:path');
 const ts = require('typescript');
 
 function loadService(file, name) {
-  const source = fs.readFileSync(path.join(__dirname, '../../src/app/services', file), 'utf8');
+  const source = fs.readFileSync(path.join(__dirname, '../../src/app/services', file.startsWith('tf-') ? 'tensorflow' : '', file), 'utf8');
   const compiled = ts.transpileModule(source, {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,

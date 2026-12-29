@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import type { WakeWordEngineApi, WakeWordPhase, WakeWordStatus } from '../models/wake-word.types';
-import { TFSpeechRecognitionService } from './tf-speech-recognition.service';
+import { TFSpeechRecognitionService } from './tensorflow/tf-speech-recognition.service';
 
 @Injectable({ providedIn: 'root' })
 export class WakeWordEngine implements WakeWordEngineApi {

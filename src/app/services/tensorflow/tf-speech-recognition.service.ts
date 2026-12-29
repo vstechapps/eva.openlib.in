@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import type { SpeechCommandRecognizer } from '@tensorflow-models/speech-commands';
 import type {
   SpeechModelConfig, SpeechRecognitionOptions, SpeechRecognitionResult, SpeechRecognitionService,
-} from '../models/tf-speech-recognition.types';
+} from '../../types/tensorflow/tf-speech-recognition.types';
 
 @Injectable({ providedIn: 'root' })
 export class TFSpeechRecognitionService implements SpeechRecognitionService {

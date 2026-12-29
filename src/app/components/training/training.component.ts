@@ -1,8 +1,8 @@
 import { ChangeDetectorRef, Component, NgZone, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
-import type { SpeechTestResult, SpeechTrainingConfig, SpeechTrainingSettings, SpeechTrainingStatus } from '../../models/tf-speech-training.types';
-import { TFSpeechTrainingService } from '../../services/tf-speech-training.service';
+import type { SpeechTestResult, SpeechTrainingConfig, SpeechTrainingSettings, SpeechTrainingStatus } from '../../types/tensorflow/tf-speech-training.types';
+import { TFSpeechTrainingService } from '../../services/tensorflow/tf-speech-training.service';
 
 @Component({
   selector: 'wake-word-training',
@@ -166,7 +166,7 @@ export class TrainingComponent implements OnDestroy {
 
   private async capture(
     label: string, mode: 'Sample' | 'Test',
-    action: (hooks: import('../../services/tf-speech-capture.service').SpeechCaptureHooks) => Promise<void>, errorMessage: string,
+    action: (hooks: import('../../services/tensorflow/tf-speech-capture.service').SpeechCaptureHooks) => Promise<void>, errorMessage: string,
   ): Promise<void> {
     this.captureLabel = this.displayLabel(label);
     this.captureMode = mode;

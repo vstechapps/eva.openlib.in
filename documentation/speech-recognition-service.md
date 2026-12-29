@@ -4,7 +4,7 @@
 
 `TFSpeechRecognitionService` loads an exported TensorFlow Speech Commands model and streams microphone predictions. It returns generic labels and scores. Wake-word policy belongs to the engine.
 
-The implementation is in `src/app/services/tf-speech-recognition.service.ts`. Public types are in `src/app/models/tf-speech-recognition.types.ts`.
+The implementation is in `src/app/services/tensorflow/tf-speech-recognition.service.ts`. Public types are in `src/app/types/tensorflow/tf-speech-recognition.types.ts`.
 
 ## Interface
 

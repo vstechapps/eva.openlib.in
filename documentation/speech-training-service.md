@@ -4,7 +4,7 @@
 
 `TFSpeechTrainingService` manages browser-based transfer learning using TensorFlow Speech Commands. It records labeled microphone samples, trains a model and downloads its files.
 
-The Angular service lives in `src/app/services/tf-speech-training.service.ts`. Its public types are in `src/app/models/tf-speech-training.types.ts`.
+The Angular service lives in `src/app/services/tensorflow/tf-speech-training.service.ts`. Its public types are in `src/app/types/tensorflow/tf-speech-training.types.ts`.
 
 ## Interface
 

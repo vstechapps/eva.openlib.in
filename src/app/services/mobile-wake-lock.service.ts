@@ -10,7 +10,7 @@ export interface WakeLockStatus {
 }
 
 @Injectable({ providedIn: 'root' })
-export class WakeLockService implements OnDestroy {
+export class MobileWakeLockService implements OnDestroy {
   private readonly statusSubject = new BehaviorSubject<WakeLockStatus>({
     state: 'inactive',
     message: '',
