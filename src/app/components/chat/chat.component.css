@@ -120,20 +120,21 @@
 
 .voice-wave i {
   width: 0.24rem;
-  height: 0.7rem;
+  height: 1.7rem;
   border-radius: var(--radius-pill);
   background: var(--violet-400);
   opacity: 0.55;
   animation: none;
+  margin: 0px 3px;
 }
 
 .voice-wave i:nth-child(3n) {
-  height: 1.5rem;
+  height: 2.5rem;
   animation-delay: -0.3s;
 }
 
 .voice-wave i:nth-child(3n + 1) {
-  height: 2.2rem;
+  height: 3.2rem;
   animation-delay: -0.6s;
 }
 

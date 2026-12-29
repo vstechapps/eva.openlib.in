@@ -1,6 +1,7 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import { FirebaseEvent, FirebaseListener } from '../../services/firebase.listener';
 import { Subscription } from 'rxjs';
+import { EvaEngine } from '../../services/eva.engine';
 
 type TimerMode = 'countdown' | 'stopwatch';
 
@@ -28,7 +29,7 @@ export class TimerComponent implements OnDestroy {
   private nextAnnouncementSeconds = this.ANNOUNCEMENT_INTERVAL_SECONDS;
   private readonly eventSubscription: Subscription;
 
-  constructor(private readonly firebaseListener: FirebaseListener) {
+  constructor(private readonly firebaseListener: FirebaseListener, readonly evaEngine:EvaEngine) {
     this.eventSubscription = this.firebaseListener.events$.subscribe((event) => {
       this.handleFirebaseEvent(event);
     });
@@ -68,25 +69,25 @@ export class TimerComponent implements OnDestroy {
     if (event.data.action === 'start') {
       const duration = event.data.duration;
       if (duration === undefined || duration === null) {
-        Voice.speak('Timer started');
+        this.evaEngine.speak('Timer started');
         this.start();
         return;
       }
 
       const durationSeconds = this.parseDuration(duration);
       if (durationSeconds === null) {
-        Voice.speak('Invalid duration specified for timer.');
+        this.evaEngine.speak('Invalid duration specified for timer.');
         console.error('Ignoring TIMER start event with an invalid duration.');
         return;
       }
-      Voice.speak(`Timer started for ${this.formatDuration(durationSeconds)}`);
+      this.evaEngine.speak(`Timer started for ${this.formatDuration(durationSeconds)}`);
       this.start(durationSeconds);
     } else if (event.data.action === 'stop') {
       let message = "Timer stopped";
       if(this.displaySeconds>0){
         message += " at " + this.formatDuration(this.displaySeconds);
       }
-      Voice.speak(message);
+      this.evaEngine.speak(message);
       
       this.stopInterval();
       this.isRunning = false;
@@ -144,7 +145,7 @@ export class TimerComponent implements OnDestroy {
 
   private announceElapsedMilestones(elapsedSeconds: number): void {
     while (elapsedSeconds >= this.nextAnnouncementSeconds) {
-      Voice.speak(`Completed ${this.formatDuration(this.nextAnnouncementSeconds)}`);
+      this.evaEngine.speak(`Completed ${this.formatDuration(this.nextAnnouncementSeconds)}`);
       this.nextAnnouncementSeconds += this.ANNOUNCEMENT_INTERVAL_SECONDS;
     }
   }
