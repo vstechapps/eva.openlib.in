@@ -1,10 +1,10 @@
 import { Injectable, signal } from '@angular/core';
-import { isCalendarDate, localDate, TodoCommand, TodoItem } from './todo.model';
+import { isCalendarDate, localDate, TaskCommand, TaskItem } from './tasks.model';
 
 @Injectable({ providedIn: 'root' })
-export class TodoService {
-  private readonly items = signal<TodoItem[]>([]);
-  readonly todos = this.items.asReadonly();
+export class TasksService {
+  private readonly items = signal<TaskItem[]>([]);
+  readonly tasks = this.items.asReadonly();
   private initialization?: Promise<void>;
   private pending: Promise<unknown> = Promise.resolve();
 
@@ -22,11 +22,11 @@ export class TodoService {
   }
 
   private async readAll(): Promise<void> {
-    const items: TodoItem[] = [];
+    const items: TaskItem[] = [];
     let lastDoc: unknown = null;
     let hasMore = true;
     while (hasMore) {
-      const page = await Firebase.read('todo', { size: 100, lastDoc });
+      const page = await Firebase.read('tasks', { size: 100, lastDoc });
       for (const item of page.data) {
         if (!item['deleted'] && typeof item['name'] === 'string' &&
             typeof item['date'] === 'string' && isCalendarDate(item['date'])) {
@@ -34,7 +34,7 @@ export class TodoService {
         }
       }
       hasMore = page.hasMore;
-      if (hasMore && !page.lastDoc) throw new Error('Unable to load the next todo page.');
+      if (hasMore && !page.lastDoc) throw new Error('Unable to load the next task page.');
       lastDoc = page.lastDoc;
     }
     this.items.set(items.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name)));
@@ -52,7 +52,7 @@ export class TodoService {
     name = name.trim();
     if (!name || !isCalendarDate(date)) throw new Error('Enter a name and valid date.');
     const id = crypto.randomUUID();
-    await Firebase.write('todo', id, { name, date, deleted: false });
+    await Firebase.write('tasks', id, { name, date, deleted: false });
     await this.readAll();
   }
 
@@ -62,11 +62,11 @@ export class TodoService {
 
   private async removeItem(id: string): Promise<void> {
     // Firebase.write merges fields, so retain a deletion marker.
-    await Firebase.write('todo', id, { deleted: true });
+    await Firebase.write('tasks', id, { deleted: true });
     await this.readAll();
   }
 
-  execute(command: TodoCommand): Promise<string> {
+  execute(command: TaskCommand): Promise<string> {
     return this.enqueue(async () => {
       if (command.action === 'invalid') return command.message;
       await this.readAll();
@@ -78,15 +78,15 @@ export class TodoService {
         const matches = this.items().filter(item =>
           item.name.toLowerCase() === command.name.toLowerCase() &&
           (!command.date || item.date === command.date));
-        if (!matches.length) return `No todo named ${command.name} was found.`;
-        if (matches.length > 1) return 'There are multiple matching todos. Please include the date.';
+        if (!matches.length) return `No task named ${command.name} was found.`;
+        if (matches.length > 1) return 'There are multiple matching tasks. Please include the date.';
         await this.removeItem(matches[0].id);
         return `Deleted ${matches[0].name}.`;
       }
-      const upcoming = this.items().filter(item => item.date >= localDate());
-      return upcoming.length
-        ? 'Upcoming todos. ' + upcoming.map(item => `${item.name} on ${item.date}`).join('. ')
-        : 'You have no upcoming todos.';
+      const tasks = this.items();
+      return tasks.length
+        ? 'Your tasks. ' + tasks.map(item => `${item.name} on ${item.date}`).join('. ')
+        : 'You have no tasks.';
     });
   }
 }

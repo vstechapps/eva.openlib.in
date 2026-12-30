@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { HomeComponent } from './components/home/home.component';
 import { PlanExecutor } from './services/executors/plan.executor.service';
 import { EvaEngine } from './services/eva.engine';
-import { TodoService } from './services/todo/todo.service';
+import { TasksService } from './services/tasks/tasks.service';
 import { OnDestroy } from '@angular/core';
 
 @Component({
@@ -13,8 +13,8 @@ import { OnDestroy } from '@angular/core';
 })
 export class AppComponent implements OnDestroy {
   constructor(private readonly planExecutor: PlanExecutor, private readonly engine: EvaEngine,
-    private readonly todos: TodoService) {
-    void this.todos.initialize();
+    private readonly tasks: TasksService) {
+    void this.tasks.initialize();
     this.engine.start();
   }
 

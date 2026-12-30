@@ -1,15 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { isCalendarDate, localDate, TodoItem } from '../../services/todo/todo.model';
-import { TodoService } from '../../services/todo/todo.service';
+import { isCalendarDate, localDate, TaskItem } from '../../services/tasks/tasks.model';
+import { TasksService } from '../../services/tasks/tasks.service';
 
 @Component({
-  selector: 'app-todo',
+  selector: 'app-tasks',
   imports: [FormsModule],
-  templateUrl: './todo.html',
-  styleUrl: './todo.css',
+  templateUrl: './tasks.html',
+  styleUrl: './tasks.css',
 })
-export class Todo implements OnInit {
+export class Tasks implements OnInit {
   name = '';
   date = localDate();
   showPast = false;
@@ -17,15 +17,15 @@ export class Todo implements OnInit {
   message = '';
   error = '';
 
-  constructor(readonly todoService: TodoService) {}
+  constructor(readonly taskService: TasksService) {}
 
   ngOnInit(): void {
     void this.load();
   }
 
-  get visibleTodos(): TodoItem[] {
+  get visibleTasks(): TaskItem[] {
     const today = localDate();
-    return this.todoService.todos().filter(item => this.showPast || item.date >= today);
+    return this.taskService.tasks().filter(item => this.showPast || item.date >= today);
   }
 
   formatDate(value: string): string {
@@ -35,7 +35,7 @@ export class Todo implements OnInit {
   }
 
   async load(): Promise<void> {
-    await this.run(() => this.todoService.load());
+    await this.run(() => this.taskService.load());
   }
 
   async add(): Promise<void> {
@@ -44,17 +44,17 @@ export class Todo implements OnInit {
       return;
     }
     await this.run(async () => {
-      await this.todoService.add(this.name, this.date);
+      await this.taskService.add(this.name, this.date);
       this.name = '';
       this.date = localDate();
-      this.message = 'Todo added.';
+      this.message = 'Tasks added.';
     });
   }
 
-  async remove(item: TodoItem): Promise<void> {
+  async remove(item: TaskItem): Promise<void> {
     await this.run(async () => {
-      await this.todoService.remove(item.id);
-      this.message = 'Todo deleted.';
+      await this.taskService.remove(item.id);
+      this.message = 'Tasks deleted.';
     });
   }
 
@@ -66,8 +66,8 @@ export class Todo implements OnInit {
     try {
       await operation();
     } catch (error) {
-      console.error('Todo operation failed:', error);
-      this.error = 'Could not access todos. Please try again.';
+      console.error('Tasks operation failed:', error);
+      this.error = 'Could not access tasks. Please try again.';
     } finally {
       this.busy = false;
     }

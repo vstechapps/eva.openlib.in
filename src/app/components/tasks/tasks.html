@@ -1,19 +1,19 @@
-<section class="todo-page" aria-labelledby="todo-title">
+<section class="task-page" aria-labelledby="task-title">
   <header>
-    <h1 id="todo-title">ToDos</h1>
-    <p>View upcoming todos or add one for a date.</p>
+    <h1 id="task-title">Tasks</h1>
+    <p>View upcoming tasks or add one for a date.</p>
   </header>
 
-  <form class="card todo-form" (ngSubmit)="add()">
+  <form class="card task-form" (ngSubmit)="add()">
     <label>
-      Todo name
+      Task name
       <input name="name" [(ngModel)]="name" required maxlength="200" placeholder="e.g. Buy groceries">
     </label>
     <label>
       Date
       <input type="date" name="date" [(ngModel)]="date" required>
     </label>
-    <button type="submit" [disabled]="busy || !name.trim() || !date">Add todo</button>
+    <button type="submit" [disabled]="busy || !name.trim() || !date">Add task</button>
   </form>
 
   <div aria-live="polite">
@@ -22,26 +22,26 @@
   </div>
 
   <div class="list-heading">
-    <h2>{{ showPast ? 'All todos' : 'Upcoming todos' }}</h2>
+    <h2>{{ showPast ? 'All tasks' : 'Upcoming tasks' }}</h2>
     <label class="past-toggle"><input type="checkbox" [(ngModel)]="showPast"> Include past dates</label>
   </div>
   @if (busy) {
-    <p>Loading todos…</p>
-  } @else if (visibleTodos.length) {
-    <ul class="todo-list">
-      @for (item of visibleTodos; track item.id) {
-        <li class="card todo-row">
-          <span class="todo-name">{{ item.name }}</span>
+    <p>Loading tasks…</p>
+  } @else if (visibleTasks.length) {
+    <ul class="task-list">
+      @for (item of visibleTasks; track item.id) {
+        <li class="card task-row">
+          <span class="task-name">{{ item.name }}</span>
           <time [attr.datetime]="item.date">{{ formatDate(item.date) }}</time>
           <button class="delete" type="button" (click)="remove(item)" [attr.aria-label]="'Delete ' + item.name">Delete</button>
         </li>
       }
     </ul>
   } @else {
-    <p>{{ showPast ? 'No todos yet.' : 'No upcoming todos.' }}</p>
+    <p>{{ showPast ? 'No tasks yet.' : 'No upcoming tasks.' }}</p>
   }
   <aside class="voice-help">
     <strong>Voice commands</strong>
-    <p>Try “add todo buy groceries tomorrow”, “delete todo buy groceries” or “list my todos”.</p>
+    <p>Try “add task buy groceries”, “delete task buy groceries” or “list all tasks”. Add a date such as “tomorrow” when needed.</p>
   </aside>
 </section>

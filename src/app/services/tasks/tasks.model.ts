@@ -1,4 +1,4 @@
-export interface TodoItem {
+export interface TaskItem {
   id: string;
   name: string;
   /** Local calendar date in YYYY-MM-DD format. */
@@ -17,17 +17,17 @@ export function isCalendarDate(value: string): boolean {
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
 }
 
-export type TodoCommand =
+export type TaskCommand =
   | { action: 'add'; name: string; date: string }
   | { action: 'delete'; name: string; date?: string }
   | { action: 'list' }
   | { action: 'invalid'; message: string };
 
-/** Recognizes explicit todo commands and common spoken date suffixes. */
-export function parseTodoCommand(text: string, now = new Date()): TodoCommand | null {
+/** Recognizes explicit task commands and common spoken date suffixes. */
+export function parseTaskCommand(text: string, now = new Date()): TaskCommand | null {
   const input = text.trim().replace(/[.!?]+$/, '').trim();
-  if (/^(?:list|show|read)(?:\s+my)?\s+(?:to[ -]?dos?|tasks?)$/i.test(input)) return { action: 'list' };
-  const match = /^(add|create|delete|remove)\s+(?:a\s+|the\s+|my\s+)?(?:to[ -]?do|task)(?:\s+(.+))?$/i.exec(input);
+  if (/^(?:list|show|read)(?:\s+(?:all(?:\s+my)?|my))?\s+tasks?$/i.test(input)) return { action: 'list' };
+  const match = /^(add|create|delete|remove)\s+(?:a\s+|the\s+|my\s+)?task(?:\s+(.+))?$/i.exec(input);
   if (!match) return null;
   const action = /^(add|create)$/i.test(match[1]) ? 'add' : 'delete';
   let name = (match[2] ?? '').replace(/^(?:called|named)\s+/i, '').trim();
@@ -52,10 +52,9 @@ export function parseTodoCommand(text: string, now = new Date()): TodoCommand | 
       date = localDate(day);
     }
   }
-  if (!name) return { action: 'invalid', message: 'Please provide a todo name.' };
+  if (!name) return { action: 'invalid', message: 'Please provide a task name.' };
   if (action === 'add') {
-    if (!date) return { action: 'invalid', message: 'Please include a date, such as today or tomorrow.' };
-    return { action, name, date };
+    return { action, name, date: date ?? localDate(now) };
   }
   return { action, name, date };
 }

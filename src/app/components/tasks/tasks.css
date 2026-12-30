@@ -3,7 +3,7 @@
   min-width: 0;
 }
 
-.todo-page {
+.task-page {
   display: grid;
   gap: 1rem;
   width: min(100%, 56rem);
@@ -18,14 +18,14 @@ header p, time, .voice-help {
   color: #94a3b8;
 }
 
-.todo-form {
+.task-form {
   display: flex;
   align-items: end;
   flex-wrap: wrap;
   gap: 0.75rem;
 }
 
-.todo-form label {
+.task-form label {
   display: grid;
   gap: 0.35rem;
   flex: 1 1 12rem;
@@ -57,7 +57,7 @@ button:disabled {
   cursor: not-allowed;
 }
 
-.list-heading, .todo-row {
+.list-heading, .task-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -74,7 +74,7 @@ button:disabled {
   gap: 0.4rem;
 }
 
-.todo-list {
+.task-list {
   display: grid;
   gap: 0.65rem;
   padding: 0;
@@ -82,7 +82,7 @@ button:disabled {
   list-style: none;
 }
 
-.todo-name {
+.task-name {
   flex: 1 1 10rem;
   overflow-wrap: anywhere;
   font-weight: 600;
@@ -101,12 +101,12 @@ button:disabled {
 }
 
 @media (max-width: 35rem) {
-  .todo-form {
+  .task-form {
     align-items: stretch;
     flex-direction: column;
   }
 
-  .todo-form label {
+  .task-form label {
     flex: auto;
   }
 }
