@@ -29,7 +29,7 @@ export class EvaEngine {
 
    private readonly queue = new SequentialEventQueue({
         maxLimit: 10,
-        intervalMs: 100,
+        intervalMs: 200,
         overflowPolicy: 'drop-oldest',
         // Gate queue execution so queued events only pop when not mid-greeting or mid-listening
         canRun: () => this.state === EvaEngineState.IDLE,

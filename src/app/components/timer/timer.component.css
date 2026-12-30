@@ -4,7 +4,7 @@
 
 .timer-overlay {
 	align-items: center;
-	background: rgba(0, 0, 0, 0.5);
+	background: rgba(8, 12, 20, 0.8);
 	display: flex;
 	inset: 0;
 	justify-content: center;
@@ -14,12 +14,29 @@
 
 .timer {
 	align-items: center;
-	color: #fff;
+	color: #f8fafc;
 	display: flex;
 	flex-direction: column;
-	gap: 1rem;
+	gap: clamp(1.5rem, 2vw, 1rem);
 	justify-content: center;
+	padding: 1rem;
+	text-align: center;
 	transition: color 250ms ease;
+}
+
+.plan-title {
+	color: #c4b5fd;
+	font-size: clamp(1.5rem, 4vw, 2.5rem);
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.task-title {
+	color: #e2e8f0;
+	font-size: clamp(1.125rem, 3vw, 1.75rem);
+	font-weight: 600;
+	line-height: 1.25;
+	margin: 0;
 }
 
 .timer.complete {
@@ -27,14 +44,16 @@
 }
 
 .stopwatch {
-	font-size: 3rem;
+	font-size: clamp(1.75rem, 5vw, 2.5rem);
 	line-height: 1;
 }
 
 .time {
+	color: #f8fafc;
 	font-variant-numeric: tabular-nums;
 	font-weight: 700;
-	font-size: clamp(2.5rem, 12vw, 5rem);
+	font-size: clamp(2.75rem, 10vw, 5.5rem);
+	line-height: 1;
 	letter-spacing: 0.04em;
 }
 

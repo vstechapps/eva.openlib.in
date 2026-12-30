@@ -142,6 +142,7 @@ export class PlanExecutor implements OnDestroy {
     this.remainingMs = 0;
     this.taskDeadline = 0;
     this.engine.speak('Finished ' + name);
+    this.actionExecutor.process("stop timer");
   }
 
   private parseDuration(value: string): number | null {

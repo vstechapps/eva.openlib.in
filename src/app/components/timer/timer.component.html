@@ -3,8 +3,8 @@
 		<div class="timer" [class.complete]="isComplete" role="timer" [attr.aria-label]="ariaLabel">
 			@if(planExecutor.currentPlan){
 				
-			<span class="text-title">{{planExecutor.currentPlan.name}}</span><br>
-			<h2>{{planExecutor.currentPlan.tasks[planExecutor.taskIndex].name}}</h2>
+			<span class="plan-title">{{planExecutor.currentPlan.name}}</span>
+			<h2 class="task-title">{{planExecutor.currentPlan.tasks[planExecutor.taskIndex].name}}</h2>
 			}
 			<span class="stopwatch" aria-hidden="true">⏰</span>
 			<span class="time" aria-live="polite">{{ minutes }}:{{ seconds }}</span>

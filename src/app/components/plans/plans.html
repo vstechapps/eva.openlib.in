@@ -1,1 +1,45 @@
-<p>plans works!</p>
+<section class="plans-page" aria-labelledby="plans-title">
+  <header class="plans-heading">
+    <h1 id="plans-title">Plans</h1>
+    <p>Select a plan to view its tasks.</p>
+  </header>
+
+  @if (plans.length) {
+    <div class="plan-list">
+      @for (plan of plans; track plan.id) {
+        <article class="card plan-card">
+          <h2 class="plan-heading">
+            <button class="plan-toggle" type="button" (click)="togglePlan(plan.id)"
+              [attr.aria-expanded]="selectedPlanId === plan.id"
+              [attr.aria-controls]="'tasks-' + plan.id">
+              <span class="plan-summary">
+                <span class="plan-name">{{ plan.name }}</span>
+                <span class="task-count">{{ plan.tasks.length }} {{ plan.tasks.length === 1 ? 'task' : 'tasks' }}</span>
+              </span>
+              <svg class="chevron" [class.expanded]="selectedPlanId === plan.id"
+                viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m5 7.5 5 5 5-5"></path>
+              </svg>
+            </button>
+          </h2>
+          <div class="plan-details" [id]="'tasks-' + plan.id" [hidden]="selectedPlanId !== plan.id">
+            @if (plan.tasks.length) {
+              <ol class="task-list">
+                @for (task of plan.tasks; track $index) {
+                  <li class="task-row">
+                    <span class="task-name">{{ task.name }}</span>
+                    <span class="task-duration">{{ formatDuration(task.duration) }}</span>
+                  </li>
+                }
+              </ol>
+            } @else {
+              <p class="empty-tasks">This plan has no tasks yet.</p>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <p>No plans available yet.</p>
+  }
+</section>
