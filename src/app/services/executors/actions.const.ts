@@ -87,5 +87,19 @@ export const ACTIONS:Action[] = [
     execute: (action:any) => {
       Firebase.publish("PLANS",{action:"finish", id:action.params.id});
     }
+  },
+  {
+    name: 'nextTask',
+    expressions: ['next|skip', 'task'],
+    execute: () => {
+      Firebase.publish('PLANS', { action: 'next' });
+    }
+  },
+  {
+    name: 'previousTask',
+    expressions: ['previous|prior|back', 'task'],
+    execute: () => {
+      Firebase.publish('PLANS', { action: 'previous' });
+    }
   }
 ];

@@ -74,3 +74,36 @@ test('finish cancels remaining tasks, including while paused', t => {
   assert.equal(announcements.at(-1), 'Finished Daily Workout Plan');
   assert.equal(announcements.length, 4);
 });
+
+test('next and previous restart the selected task and cancel the old timer', t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 });
+  const { send, announcements, commands } = createExecutor(t);
+  send('start');
+  t.mock.timers.tick(60000);
+  send('next');
+  assert.equal(announcements.at(-1), 'Starting Task 50 Pushups for 1 minute');
+  send('pause');
+  send('previous');
+  assert.equal(announcements.at(-1), 'Starting Task Warmup for 3 minutes');
+  assert.deepEqual(commands, [
+    'start timer for 3 minutes', 'stop timer', 'start timer for 1 minute',
+    'stop timer', 'stop timer', 'start timer for 3 minutes',
+  ]);
+  t.mock.timers.tick(179999);
+  assert.equal(announcements.at(-1), 'Starting Task Warmup for 3 minutes');
+  t.mock.timers.tick(1);
+  assert.equal(announcements.at(-1), 'Starting Task 50 Pushups for 1 minute');
+});
+
+test('navigation respects the first and last task', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { send, announcements } = createExecutor(t);
+  send('start');
+  send('previous');
+  assert.equal(announcements.at(-1), 'Already on the first task');
+  for (let i = 0; i < plans.PLANS[0].tasks.length; i++) send('next');
+  assert.equal(announcements.at(-1), 'Finished Daily Workout Plan');
+  const count = announcements.length;
+  t.mock.timers.tick(600000);
+  assert.equal(announcements.length, count);
+});

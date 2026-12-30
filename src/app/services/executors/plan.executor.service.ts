@@ -51,6 +51,8 @@ export class PlanExecutor implements OnDestroy {
       case 'pause': this.pause(); break;
       case 'resume': this.resume(); break;
       case 'finish': this.finish(); break;
+      case 'next': this.moveTask(1); break;
+      case 'previous': this.moveTask(-1); break;
     }
   }
 
@@ -109,6 +111,25 @@ export class PlanExecutor implements OnDestroy {
     if (this.state !== PlanExecutionState.PAUSED || !this.currentPlan) return;
     this.state = PlanExecutionState.STARTED;
     this.startCurrentTask(true);
+  }
+
+  private moveTask(direction: 1 | -1): void {
+    if (!this.currentPlan ||
+        (this.state !== PlanExecutionState.STARTED && this.state !== PlanExecutionState.PAUSED)) return;
+    const nextIndex = this.taskIndex + direction;
+    if (nextIndex < 0) {
+      this.engine.speak('Already on the first task');
+      return;
+    }
+    this.clearTaskTimer();
+    this.actionExecutor.process('stop timer');
+    if (nextIndex >= this.currentPlan.tasks.length) {
+      this.finish();
+      return;
+    }
+    this.taskIndex = nextIndex;
+    this.state = PlanExecutionState.STARTED;
+    this.startCurrentTask();
   }
 
   private finish(): void {
