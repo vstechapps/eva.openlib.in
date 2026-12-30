@@ -1,0 +1,112 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.todo-page {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 56rem);
+  margin-inline: auto;
+}
+
+h1, h2, p {
+  margin: 0;
+}
+
+header p, time, .voice-help {
+  color: #94a3b8;
+}
+
+.todo-form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.todo-form label {
+  display: grid;
+  gap: 0.35rem;
+  flex: 1 1 12rem;
+}
+
+input:not([type="checkbox"]), button {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  border: 1px solid var(--border-color, #475569);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: inherit;
+}
+
+input:not([type="checkbox"]) {
+  width: 100%;
+  background: #111827;
+  color-scheme: dark;
+}
+
+button {
+  background: #334155;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.list-heading, .todo-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.list-heading {
+  justify-content: space-between;
+}
+
+.past-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.todo-list {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.todo-name {
+  flex: 1 1 10rem;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.delete, .error {
+  color: #fca5a5;
+}
+
+.success {
+  color: #86efac;
+}
+
+.voice-help {
+  padding-block: 0.5rem;
+}
+
+@media (max-width: 35rem) {
+  .todo-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .todo-form label {
+    flex: auto;
+  }
+}

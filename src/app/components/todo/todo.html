@@ -1,0 +1,47 @@
+<section class="todo-page" aria-labelledby="todo-title">
+  <header>
+    <h1 id="todo-title">ToDos</h1>
+    <p>View upcoming todos or add one for a date.</p>
+  </header>
+
+  <form class="card todo-form" (ngSubmit)="add()">
+    <label>
+      Todo name
+      <input name="name" [(ngModel)]="name" required maxlength="200" placeholder="e.g. Buy groceries">
+    </label>
+    <label>
+      Date
+      <input type="date" name="date" [(ngModel)]="date" required>
+    </label>
+    <button type="submit" [disabled]="busy || !name.trim() || !date">Add todo</button>
+  </form>
+
+  <div aria-live="polite">
+    @if (message) { <p class="success">{{ message }}</p> }
+    @if (error) { <p class="error">{{ error }} <button type="button" (click)="load()">Reload</button></p> }
+  </div>
+
+  <div class="list-heading">
+    <h2>{{ showPast ? 'All todos' : 'Upcoming todos' }}</h2>
+    <label class="past-toggle"><input type="checkbox" [(ngModel)]="showPast"> Include past dates</label>
+  </div>
+  @if (busy) {
+    <p>Loading todos…</p>
+  } @else if (visibleTodos.length) {
+    <ul class="todo-list">
+      @for (item of visibleTodos; track item.id) {
+        <li class="card todo-row">
+          <span class="todo-name">{{ item.name }}</span>
+          <time [attr.datetime]="item.date">{{ formatDate(item.date) }}</time>
+          <button class="delete" type="button" (click)="remove(item)" [attr.aria-label]="'Delete ' + item.name">Delete</button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>{{ showPast ? 'No todos yet.' : 'No upcoming todos.' }}</p>
+  }
+  <aside class="voice-help">
+    <strong>Voice commands</strong>
+    <p>Try “add todo buy groceries tomorrow”, “delete todo buy groceries” or “list my todos”.</p>
+  </aside>
+</section>

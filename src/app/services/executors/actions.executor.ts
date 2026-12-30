@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { FirebaseEvent, FirebaseListener } from '../firebase.listener';
 import { ACTIONS } from './actions.const';
+import { parseTodoCommand } from '../todo/todo.model';
+import { TodoService } from '../todo/todo.service';
 
 @Injectable({
   providedIn: 'root'
@@ -10,16 +12,24 @@ export class ActionExecutor {
     
     private actions = ACTIONS;
 
-    constructor(private firebaseListener:FirebaseListener) {
+    constructor(private firebaseListener:FirebaseListener, private readonly todos: TodoService) {
     }
 
-    public process(text: string): void {
+    public process(text: string): Promise<string> | undefined {
+        const todo = parseTodoCommand(text);
+        if (todo) {
+            return this.todos.execute(todo).catch(error => {
+                console.error('Todo command failed:', error);
+                return 'I could not update or read your todos. Please try again.';
+            });
+        }
         const action = this.parseAction(text);
         if (action) {
             action.execute(action);
         }else{
             console.error(`No action matched for input: "${text}"`);
         }
+        return undefined;
     }
 
 

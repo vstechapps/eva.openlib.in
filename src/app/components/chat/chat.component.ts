@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import type { AssistantAction } from '../../models/assistant.models';
 import { FirebaseEvent, FirebaseListener } from '../../services/firebase.listener';
-import { ActionExecutor } from '../../services/executors/actions.executor';
 import { Subscription } from 'rxjs';
 import { WakeWordEngine } from '../../services/wake-word-engine';
 import type { WakeWordStatus } from '../../models/wake-word.types';
@@ -31,12 +30,10 @@ export class ChatComponent implements OnDestroy {
 
   constructor(
     private firebaseListener: FirebaseListener,
-    private actionExecutor: ActionExecutor,
     readonly wakeWordEngine: WakeWordEngine,
     readonly evaEngine: EvaEngine,
     private userService:UserService
   ) {
-    this.evaEngine.start();
     this.eventSubscription = this.firebaseListener.events$.subscribe((event) => this.handleFirebaseEvent(event));
     this.wakeWordStatusSubscription = this.wakeWordEngine.status$.subscribe((status) => {
       if(status.phase=="listening"){
@@ -52,7 +49,7 @@ export class ChatComponent implements OnDestroy {
   ngOnDestroy(): void {
     this.eventSubscription.unsubscribe();
     this.wakeWordStatusSubscription.unsubscribe();
-    this.evaEngine.stop();
+    this.wakeWordDetected.unsubscribe();
   }
 
   private handleFirebaseEvent(event: FirebaseEvent): void {
@@ -60,7 +57,6 @@ export class ChatComponent implements OnDestroy {
       if(event.data.action === Speech.EVENT_INPUT){
         this.text = event.data.text;
         console.log('Speech input received:', this.text);
-        this.actionExecutor.process(this.text);
       }
       if(event.data.action === Speech.EVENT_END){
         this.isListening = false;

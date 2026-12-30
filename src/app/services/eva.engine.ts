@@ -4,6 +4,7 @@ import { FirebaseEvent, FirebaseListener } from "./firebase.listener";
 import { SequentialEventQueue } from "./sequential.event.queue";
 import { Subscription } from "rxjs";
 import { WakeWordEngine } from "./wake-word-engine";
+import { ActionExecutor } from "./executors/actions.executor";
 
 enum EvaEngineState {
     IDLE,
@@ -39,7 +40,8 @@ export class EvaEngine {
     private readonly fbSubscription: Subscription;
     private readonly wakeWordDetectSub: Subscription;
 
-    constructor(private firebaseListener:FirebaseListener,private wakeWordEngine:WakeWordEngine){
+    constructor(private firebaseListener:FirebaseListener,private wakeWordEngine:WakeWordEngine,
+        private readonly actionExecutor: ActionExecutor){
         this.wakeWordEngine.initialize();
         this.wakeWordDetectSub = this.wakeWordEngine.wakeWordDetected$.subscribe(()=>this.wakeWordDetected());
         this.fbSubscription = this.firebaseListener.events$.subscribe((event) => this.handleFirebaseEvent(event));
@@ -53,6 +55,11 @@ export class EvaEngine {
 
     private handleFirebaseEvent(event:FirebaseEvent){
         if (!event.data) return;
+        if (event.type === Speech.SPEECH_EVENT && event.data.action === Speech.EVENT_INPUT) {
+            const response = this.actionExecutor.process(event.data.text);
+            if (response) void response.then(text => this.speak(text));
+            return;
+        }
         if (event.type === Voice.VOICE_EVENT &&
             (event.data.action === Voice.EVENT_END || event.data.action === Voice.EVENT_ERROR)) {
             if (this.state === EvaEngineState.SPEAKING) this.completeActivity();
