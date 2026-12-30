@@ -16,8 +16,8 @@ export enum PlanExecutionState {
 export class PlanExecutor implements OnDestroy {
   readonly plans = PLANS;
   private state = PlanExecutionState.IDLE;
-  private currentPlan?: Plan;
-  private taskIndex = 0;
+  public currentPlan?: Plan;
+  public taskIndex = 0;
   private taskDurations: number[] = [];
   private taskTimer?: ReturnType<typeof setTimeout>;
   private taskDeadline = 0;

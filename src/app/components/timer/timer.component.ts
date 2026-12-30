@@ -2,6 +2,7 @@ import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import { FirebaseEvent, FirebaseListener } from '../../services/firebase.listener';
 import { Subscription } from 'rxjs';
 import { EvaEngine } from '../../services/eva.engine';
+import { PlanExecutor } from '../../services/executors/plan.executor.service';
 
 type TimerMode = 'countdown' | 'stopwatch';
 
@@ -29,7 +30,7 @@ export class TimerComponent implements OnDestroy {
   private nextAnnouncementSeconds = this.ANNOUNCEMENT_INTERVAL_SECONDS;
   private readonly eventSubscription: Subscription;
 
-  constructor(private readonly firebaseListener: FirebaseListener, readonly evaEngine:EvaEngine) {
+  constructor(private readonly firebaseListener: FirebaseListener, readonly evaEngine:EvaEngine,public planExecutor:PlanExecutor) {
     this.eventSubscription = this.firebaseListener.events$.subscribe((event) => {
       this.handleFirebaseEvent(event);
     });
