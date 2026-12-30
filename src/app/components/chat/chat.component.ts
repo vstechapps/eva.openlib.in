@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import type { AssistantAction } from '../../models/assistant.models';
 import { FirebaseEvent, FirebaseListener } from '../../services/firebase.listener';
-import { ActionExecutor } from '../../services/actions.executor';
+import { ActionExecutor } from '../../services/executors/actions.executor';
 import { Subscription } from 'rxjs';
 import { WakeWordEngine } from '../../services/wake-word-engine';
 import type { WakeWordStatus } from '../../models/wake-word.types';

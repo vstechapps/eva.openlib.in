@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { FirebaseEvent, FirebaseListener } from './firebase.listener';
+import { FirebaseEvent, FirebaseListener } from '../firebase.listener';
 import { ACTIONS } from './actions.const';
 
 @Injectable({

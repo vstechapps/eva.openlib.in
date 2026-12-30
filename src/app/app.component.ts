@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { HomeComponent } from './components/home/home.component';
+import { PlanExecutor } from './services/executors/plan.executor.service';
 
 @Component({
   selector: 'app-root',
@@ -8,7 +9,7 @@ import { HomeComponent } from './components/home/home.component';
   templateUrl: './app.component.html',
 })
 export class AppComponent {
-  constructor(){
+  constructor(private readonly planExecutor: PlanExecutor){
     Firebase.init();
   }
 }

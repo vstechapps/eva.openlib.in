@@ -48,4 +48,44 @@ export const ACTIONS:Action[] = [
       }, 2000);
     }
   },
+  {
+    name: 'startPlan',
+    expressions: ['start|execute','plan'],
+    variables: [
+      { name: 'id', type: 'string', match: 'workout' }
+    ],
+    execute: (action:any) => {
+      Firebase.publish("PLANS",{action:"start", id:action.params.id});
+    }
+  },
+  {
+    name: 'pausePlan',
+    expressions: ['stop|pause|break','plan'],
+    variables: [
+      { name: 'id', type: 'string', match: 'workout' }
+    ],
+    execute: (action:any) => {
+      Firebase.publish("PLANS",{action:"pause", id:action.params.id});
+    }
+  },
+  {
+    name: 'resumePlan',
+    expressions: ['resume|continue','plan'],
+    variables: [
+      { name: 'id', type: 'string', match: 'workout' }
+    ],
+    execute: (action:any) => {
+      Firebase.publish("PLANS",{action:"resume", id:action.params.id});
+    }
+  },
+  {
+    name: 'finishPlan',
+    expressions: ['finish|complete','plan'],
+    variables: [
+      { name: 'id', type: 'string', match: 'workout' }
+    ],
+    execute: (action:any) => {
+      Firebase.publish("PLANS",{action:"finish", id:action.params.id});
+    }
+  }
 ];
