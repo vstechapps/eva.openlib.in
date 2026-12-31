@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { isCalendarDate, localDate, TaskItem } from '../../services/tasks/tasks.model';
 import { TasksService } from '../../services/tasks/tasks.service';
@@ -14,8 +14,13 @@ export class Tasks implements OnInit {
   date = localDate();
   showPast = false;
   busy = false;
+  loaded = false;
+  confirmingId: string | null = null;
+  confirmingAction: 'delete' | 'complete' = 'delete';
   message = '';
   error = '';
+
+  @ViewChild('taskNameInput') private taskNameInput?: ElementRef<HTMLInputElement>;
 
   constructor(readonly taskService: TasksService) {}
 
@@ -25,7 +30,25 @@ export class Tasks implements OnInit {
 
   get visibleTasks(): TaskItem[] {
     const today = localDate();
-    return this.taskService.tasks().filter(item => this.showPast || item.date >= today);
+    return this.taskService.tasks().filter(item => this.showPast || (!item.completed && item.date >= today));
+  }
+
+  get taskGroups(): { date: string; label: string; tasks: TaskItem[] }[] {
+    const groups = new Map<string, TaskItem[]>();
+    for (const task of this.visibleTasks) {
+      const tasks = groups.get(task.date) ?? [];
+      tasks.push(task);
+      groups.set(task.date, tasks);
+    }
+    return Array.from(groups, ([date, tasks]) => ({ date, label: this.dayLabel(date), tasks }));
+  }
+
+  private dayLabel(date: string): string {
+    const today = new Date();
+    if (date === localDate(today)) return 'Today';
+    today.setDate(today.getDate() + 1);
+    if (date === localDate(today)) return 'Tomorrow';
+    return this.formatDate(date);
   }
 
   formatDate(value: string): string {
@@ -35,7 +58,10 @@ export class Tasks implements OnInit {
   }
 
   async load(): Promise<void> {
-    await this.run(() => this.taskService.load());
+    await this.run(async () => {
+      await this.taskService.load();
+      this.loaded = true;
+    });
   }
 
   async add(): Promise<void> {
@@ -47,14 +73,29 @@ export class Tasks implements OnInit {
       await this.taskService.add(this.name, this.date);
       this.name = '';
       this.date = localDate();
-      this.message = 'Tasks added.';
+      this.message = 'Task added.';
+      this.taskNameInput?.nativeElement.focus();
     });
   }
 
   async remove(item: TaskItem): Promise<void> {
     await this.run(async () => {
       await this.taskService.remove(item.id);
-      this.message = 'Tasks deleted.';
+      this.confirmingId = null;
+      this.message = 'Task deleted.';
+    });
+  }
+
+  ask(item: TaskItem, action: 'delete' | 'complete'): void {
+    this.confirmingId = item.id;
+    this.confirmingAction = action;
+  }
+
+  async complete(item: TaskItem): Promise<void> {
+    await this.run(async () => {
+      await this.taskService.complete(item.id);
+      this.confirmingId = null;
+      this.message = 'Task marked as complete.';
     });
   }
 

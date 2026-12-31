@@ -16,6 +16,12 @@ export class ActionExecutor {
     }
 
     public process(text: string): Promise<string> | undefined {
+        if (this.tasks.awaitingCompletion && /^(?:yes|confirm|yes please|no|cancel|no thanks)[.!?\s]*$/i.test(text.trim())) {
+            return this.tasks.confirmCompletion(/^(?:yes|confirm)/i.test(text.trim())).catch(error => {
+                console.error('Task confirmation failed:', error);
+                return 'I could not update your task. Please try again.';
+            });
+        }
         const task = parseTaskCommand(text);
         if (task) {
             return this.tasks.execute(task).catch(error => {

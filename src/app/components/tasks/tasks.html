@@ -1,47 +1,116 @@
-<section class="task-page" aria-labelledby="task-title">
-  <header>
-    <h1 id="task-title">Tasks</h1>
-    <p>View upcoming tasks or add one for a date.</p>
+<section class="tasks-page" aria-labelledby="tasks-title">
+  <header class="page-header">
+    <div class="heading-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="m4 7 2 2 3-4M12 7h8M4 15l2 2 3-4M12 15h8"/></svg>
+    </div>
+    <div>
+      <p class="eyebrow">Personal workspace</p>
+      <h1 id="tasks-title">Tasks</h1>
+      <p class="subtitle">Keep track of what’s coming up.</p>
+    </div>
   </header>
 
-  <form class="card task-form" (ngSubmit)="add()">
-    <label>
-      Task name
-      <input name="name" [(ngModel)]="name" required maxlength="200" placeholder="e.g. Buy groceries">
-    </label>
-    <label>
-      Date
-      <input type="date" name="date" [(ngModel)]="date" required>
-    </label>
-    <button type="submit" [disabled]="busy || !name.trim() || !date">Add task</button>
-  </form>
+  <section class="compose-panel" aria-labelledby="add-title">
+    <div class="panel-heading">
+      <h2 id="add-title">Add a task</h2>
+      <p>Give your task a name and choose a date.</p>
+    </div>
+    <form class="task-form" (ngSubmit)="add()">
+      <label class="name-field">
+        <span>Task name</span>
+        <input #taskNameInput name="name" [(ngModel)]="name" required maxlength="200" placeholder="e.g. Buy groceries">
+      </label>
+      <label class="date-field">
+        <span>Date</span>
+        <input type="date" name="date" [(ngModel)]="date" required>
+      </label>
+      <button class="add-button" type="submit" [disabled]="busy || !name.trim() || !date">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add task
+      </button>
+    </form>
+  </section>
 
-  <div aria-live="polite">
+  <div class="feedback" aria-live="polite">
     @if (message) { <p class="success">{{ message }}</p> }
-    @if (error) { <p class="error">{{ error }} <button type="button" (click)="load()">Reload</button></p> }
+    @if (error) {
+      <p class="error">{{ error }} <button class="text-button" type="button" (click)="load()">Reload</button></p>
+    }
   </div>
 
-  <div class="list-heading">
-    <h2>{{ showPast ? 'All tasks' : 'Upcoming tasks' }}</h2>
-    <label class="past-toggle"><input type="checkbox" [(ngModel)]="showPast"> Include past dates</label>
-  </div>
-  @if (busy) {
-    <p>Loading tasks…</p>
-  } @else if (visibleTasks.length) {
-    <ul class="task-list">
-      @for (item of visibleTasks; track item.id) {
-        <li class="card task-row">
-          <span class="task-name">{{ item.name }}</span>
-          <time [attr.datetime]="item.date">{{ formatDate(item.date) }}</time>
-          <button class="delete" type="button" (click)="remove(item)" [attr.aria-label]="'Delete ' + item.name">Delete</button>
-        </li>
-      }
-    </ul>
-  } @else {
-    <p>{{ showPast ? 'No tasks yet.' : 'No upcoming tasks.' }}</p>
-  }
-  <aside class="voice-help">
-    <strong>Voice commands</strong>
-    <p>Try “add task buy groceries”, “delete task buy groceries” or “list all tasks”. Add a date such as “tomorrow” when needed.</p>
-  </aside>
+  <section class="list-section" aria-labelledby="list-title">
+    <div class="list-heading">
+      <div class="list-title">
+        <h2 id="list-title">{{ showPast ? 'All tasks' : 'Upcoming tasks' }}</h2>
+        <span class="count">{{ visibleTasks.length }}</span>
+      </div>
+      <div class="filters" role="group" aria-label="Filter tasks">
+        <button type="button" [class.selected]="!showPast" [attr.aria-pressed]="!showPast" (click)="showPast = false">Upcoming</button>
+        <button type="button" [class.selected]="showPast" [attr.aria-pressed]="showPast" (click)="showPast = true">All</button>
+      </div>
+    </div>
+
+    @if (busy && !loaded) {
+      <p class="empty-state">Loading tasks…</p>
+    } @else if (taskGroups.length) {
+      <div class="groups">
+        @for (group of taskGroups; track group.date) {
+          <section class="date-group">
+            <div class="group-heading">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>
+              <h3>{{ group.label }}</h3>
+              @if (group.label === 'Today' || group.label === 'Tomorrow') {
+                <span>{{ formatDate(group.date) }}</span>
+              }
+            </div>
+            <ul class="task-list">
+              @for (item of group.tasks; track item.id) {
+                <li class="task-row" [class.completed]="item.completed">
+                  <span class="task-marker" aria-hidden="true"></span>
+                  <span class="task-name">{{ item.name }}</span>
+                  @if (item.completed) { <span class="completed-label">Completed</span> }
+                  @if (confirmingId === item.id) {
+                    <div class="confirm-actions">
+                      <span>{{ confirmingAction === 'complete' ? 'Mark as complete?' : 'Delete?' }}</span>
+                      <button class="text-button" type="button" (click)="confirmingId = null">Cancel</button>
+                      @if (confirmingAction === 'complete') {
+                        <button class="complete-confirm" type="button" [disabled]="busy" (click)="complete(item)">Mark as complete</button>
+                      } @else {
+                        <button class="delete-confirm" type="button" [disabled]="busy" (click)="remove(item)">Delete</button>
+                      }
+                    </div>
+                  } @else {
+                    @if (!item.completed) {
+                      <button class="complete-button" type="button" [disabled]="busy" (click)="ask(item, 'complete')"
+                        [attr.aria-label]="'Mark ' + item.name + ' as complete'" title="Mark as complete">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                      </button>
+                    }
+                    <button class="delete-button" type="button" [disabled]="busy" (click)="ask(item, 'delete')"
+                      [attr.aria-label]="'Delete ' + item.name" title="Delete task">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    } @else if (loaded) {
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 2 2 3-4M12 7h8M4 15l2 2 3-4M12 15h8"/></svg>
+        <h3>{{ showPast ? 'No tasks yet' : 'No upcoming tasks' }}</h3>
+        <p>Add a task above to get started.</p>
+      </div>
+    }
+  </section>
+
+  <details class="voice-help">
+    <summary>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
+      Voice commands
+    </summary>
+    <p>Try “add task buy groceries”, “complete task buy groceries”, “mark buy groceries as complete”, “delete task buy groceries” or “list all tasks”. Add “tomorrow” to set a date.</p>
+  </details>
 </section>

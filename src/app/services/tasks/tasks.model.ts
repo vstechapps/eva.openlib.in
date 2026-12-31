@@ -3,6 +3,7 @@ export interface TaskItem {
   name: string;
   /** Local calendar date in YYYY-MM-DD format. */
   date: string;
+  completed?: boolean;
 }
 
 export function localDate(date = new Date()): string {
@@ -20,6 +21,7 @@ export function isCalendarDate(value: string): boolean {
 export type TaskCommand =
   | { action: 'add'; name: string; date: string }
   | { action: 'delete'; name: string; date?: string }
+  | { action: 'complete'; name: string; date?: string }
   | { action: 'list' }
   | { action: 'invalid'; message: string };
 
@@ -27,10 +29,13 @@ export type TaskCommand =
 export function parseTaskCommand(text: string, now = new Date()): TaskCommand | null {
   const input = text.trim().replace(/[.!?]+$/, '').trim();
   if (/^(?:list|show|read)(?:\s+(?:all(?:\s+my)?|my))?\s+tasks?$/i.test(input)) return { action: 'list' };
+  const complete = /^(?:complete|finish)\s+(?:(?:a|the|my)\s+)?task(?:\s+(.+))?$/i.exec(input);
+  const mark = /^mark\s+(?:(?:a|the|my)\s+)?(?:task\s+)?(.+?)\s+(?:as\s+)?(?:complete|completed|done)(\s+.+)?$/i.exec(input);
   const match = /^(add|create|delete|remove)\s+(?:a\s+|the\s+|my\s+)?task(?:\s+(.+))?$/i.exec(input);
-  if (!match) return null;
-  const action = /^(add|create)$/i.test(match[1]) ? 'add' : 'delete';
-  let name = (match[2] ?? '').replace(/^(?:called|named)\s+/i, '').trim();
+  if (!match && !complete && !mark) return null;
+  const action = complete || mark ? 'complete' : /^(add|create)$/i.test(match![1]) ? 'add' : 'delete';
+  let name = ((mark ? mark[1] + (mark[2] ?? '') : complete ? complete[1] : match![2]) ?? '')
+    .replace(/^(?:called|named)\s+/i, '').trim();
   let date: string | undefined;
   const suffix = /\s+(?:on\s+)?(today|tomorrow|\d{4}-\d{2}-\d{2}|(?:next\s+)?(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday))$/i.exec(name);
   if (suffix) {

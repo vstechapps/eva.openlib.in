@@ -1,0 +1,54 @@
+<section class="profile-page" aria-labelledby="profile-title">
+  <header class="page-heading">
+    <p class="eyebrow">Account</p>
+    <h1 id="profile-title">Profile</h1>
+    <p class="subtitle">Your personal account details.</p>
+  </header>
+
+  @if (user$ | async; as user) {
+    <section class="profile-card" aria-label="Profile summary">
+      <div class="avatar" aria-hidden="true">
+        @if (user.image && failedImage !== user.image) {
+          <img [src]="user.image" alt="" (error)="failedImage = user.image">
+        } @else {
+          <span>{{ initials(user.name || '') }}</span>
+        }
+      </div>
+      <div class="identity">
+        <h2>{{ user.name || 'Unnamed user' }}</h2>
+        <p>{{ user.email || 'Email not provided' }}</p>
+        @if (user.role) { <span class="role">{{ user.role }}</span> }
+      </div>
+    </section>
+
+    <section class="details-card" aria-labelledby="details-title">
+      <h2 id="details-title">Personal details</h2>
+      <dl class="details">
+        <div><dt>Full name</dt><dd>{{ user.name || 'Not provided' }}</dd></div>
+        <div><dt>Email address</dt><dd>{{ user.email || 'Not provided' }}</dd></div>
+        <div><dt>Contact</dt><dd>{{ user.contact || 'Not provided' }}</dd></div>
+        <div><dt>Role</dt><dd>{{ user.role || 'Not provided' }}</dd></div>
+        <div class="full-row"><dt>User ID</dt><dd class="identifier">{{ user.id || 'Not provided' }}</dd></div>
+      </dl>
+    </section>
+
+    @if (preferenceEntries(user.preferences); as preferences) {
+      @if (preferences.length) {
+        <section class="details-card" aria-labelledby="preferences-title">
+          <h2 id="preferences-title">Preferences</h2>
+          <dl class="details">
+            @for (preference of preferences; track preference.label) {
+              <div><dt>{{ preference.label }}</dt><dd>{{ preference.value }}</dd></div>
+            }
+          </dl>
+        </section>
+      }
+    }
+  } @else {
+    <section class="details-card signed-out">
+      <h2>Profile unavailable</h2>
+      <p>Sign in to view your profile details.</p>
+      <a class="login-link" routerLink="/login">Go to login</a>
+    </section>
+  }
+</section>
